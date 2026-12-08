@@ -200,6 +200,8 @@ Earlier areas:
 
 ## State left on the test phone
 
+- 2026-12-08 (v0.3.1 install): the signed `v0.3.1` release APK (versionCode 7) was installed with `adb install -r` over v0.3.0 while the phone was locked. `firstInstallTime` stayed 2026-11-20, so the root grant, settings and `ACCESS_LOCAL_NETWORK` (still granted) were kept. After `am start` the relay listened on 8080. The new screens were not looked at because the phone stayed locked.
+
 - 2026-12-08 (v0.3.0 install): the signed `v0.3.0` release APK (versionCode 6) from the GitHub release was installed with `adb install -r` over the local `0.2.2-web` builds. Signatures matched and `firstInstallTime` stayed 2026-11-20, so the root grant, `ACCESS_LOCAL_NETWORK` and settings were kept. After launch the relay ran as the shell user on 8080 and a request to the hotspot address returned 200. The hotspot is left on with web settings enabled.
 
 - 2026-12-08 (web settings on-device test, in progress): a locally built release signed with the owner's keystore (`versionName 0.2.2-web`, versionCode 5, built with `-PversionName=0.2.2-web -PversionCode=5` and the `RELEASE_*` variables read from the password file without printing them) was installed with `adb install -r` over v0.2.2. Signatures matched and `firstInstallTime` stayed 2026-11-20, so the root grant and settings were kept. The agent turned the hotspot on from the app (intranet on with a custom gateway). The owner set the web password and enabled web settings; a client on the hotspot could not load the page. After adding `ACCESS_LOCAL_NETWORK` the agent reinstalled the same way (root grant kept); the owner then granted it. A further reinstall (root grant and the permission kept) stores the web password for display; the password set earlier has no stored copy, so the field is empty until the owner sets it once more. Later builds (same install method, root grant kept) added the root relay and the passphrase display; the relay runs as the shell user on port 8080 and the owner signed in from a tablet on the hotspot. Web settings are on with an owner-set password, the hotspot is on.
@@ -264,6 +266,7 @@ Newest entry first. Add one entry per working session.
 - App (`HotspotOverview.kt`): the speed tile arrows follow the text colour like the web page instead of tertiary and primary, and the icon-to-label gap is 8 dp (was 6). The other off-grid value, 18 dp, is the M3 button icon size and stays.
 - READMEs: removed the stale "web settings not tested on the phone" limit from the zh-TW README (the en README already lacked it) and listed what is still unverified on the page in both; the install sections now say a debug build cannot be installed over a release; the root README feature line no longer names implementation details, and the mixed-language line became a plain link line.
 - Owner decision: after the work, commit, push, release a new version and install the release on the phone.
+- Release: `efaaa47` pushed, annotated tag `v0.3.1` pushed; the Release workflow published `AdvanceHotspot-v0.3.1.apk` (versionCode 7, same signing certificate) and CI on `efaaa47` passed. Installed on the phone with `adb install -r`; see State left on the test phone.
 
 ### 2026-12-08 (v0.3.0 release)
 
