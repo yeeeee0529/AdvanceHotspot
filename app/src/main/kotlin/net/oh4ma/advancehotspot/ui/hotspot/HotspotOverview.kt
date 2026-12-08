@@ -23,7 +23,6 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -120,7 +119,6 @@ fun NetworkSpeedSection(trafficEnabled: Boolean, traffic: Collection<TrafficStat
             label = stringResource(R.string.traffic_upload),
             rate = traffic.sumOf { it.upRate },
             total = traffic.sumOf { it.upBytes },
-            accent = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.weight(1f),
         )
         SpeedTile(
@@ -128,21 +126,21 @@ fun NetworkSpeedSection(trafficEnabled: Boolean, traffic: Collection<TrafficStat
             label = stringResource(R.string.traffic_download),
             rate = traffic.sumOf { it.downRate },
             total = traffic.sumOf { it.downBytes },
-            accent = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f),
         )
     }
 }
 
 @Composable
-private fun SpeedTile(icon: Int, label: String, rate: Long, total: Long, accent: Color, modifier: Modifier = Modifier) {
+private fun SpeedTile(icon: Int, label: String, rate: Long, total: Long, modifier: Modifier = Modifier) {
     // formatRate 的格式是「數值 單位」，拆開後數值放大顯示
     val (value, unit) = formatRate(rate).split(' ', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
     Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.extraLarge, modifier = modifier) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(icon), contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(6.dp))
+                // 圖示跟隨文字顏色，箭頭方向已足以區分上傳與下載
+                Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(label, style = MaterialTheme.typography.titleSmall)
             }
             Row(verticalAlignment = Alignment.Bottom) {

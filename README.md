@@ -2,7 +2,7 @@
 
 Advanced Wi-Fi hotspot control for one rooted Pixel: route hotspot clients through a VPN, choose each device's egress with a kill switch, run a custom intranet with local DNS names, and see per-device traffic with optional rate limits. The UI follows the device language: Traditional Chinese (default), Simplified Chinese, or English.
 
-進階 Wi-Fi 熱點控制，需要 root；沒有 root 時可用 Shizuku 模式做基本控制。完整說明：[繁體中文](docs/zh-TW/README.md) · [English](docs/en/README.md)
+Full documentation: [繁體中文](docs/zh-TW/README.md) · [English](docs/en/README.md)
 
 ## Requirements
 
@@ -21,7 +21,7 @@ Download the signed APK from [Releases](https://github.com/yeeeee0529/AdvanceHot
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The package name is `net.oh4ma.advancehotspot`. After the first install, enable superuser for AdvanceHotspot in the KernelSU manager, then pull down on the Environment tab to refresh.
+A debug build is signed with a different key than the releases, so uninstall a release first; this drops the root grant and settings. The package name is `net.oh4ma.advancehotspot`. After the first install, enable superuser for AdvanceHotspot in the KernelSU manager, then pull down on the Environment tab to refresh.
 
 ## Features
 
@@ -32,7 +32,7 @@ The package name is `net.oh4ma.advancehotspot`. After the first install, enable 
 - Custom subnet, static IP binding by MAC, `.lan` names, client isolation
 - Per-device traffic statistics and rate limits
 - Public IP and total hotspot speed on the Hotspot tab
-- Password-protected web settings page (Material Web, the phone's dynamic colors) for devices on the hotspot, so the phone can be configured from a laptop or another phone
+- Password-protected web settings page, so a laptop or another phone on the hotspot can configure the app when the phone is out of reach
 - Shizuku mode without root: hotspot settings, on/off and device management only
 
 ## Status

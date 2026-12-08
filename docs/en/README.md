@@ -22,6 +22,8 @@ Signed APKs are attached to each [release](https://github.com/yeeeee0529/Advance
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+A debug build is signed with a different key than the releases and cannot be installed over one. Uninstall the release first, which drops the root grant and the app's settings.
+
 The package name is `net.oh4ma.advancehotspot`. KernelSU does not prompt for root. Open the KernelSU manager, enable superuser for AdvanceHotspot, then pull down on the Environment (環境) tab to refresh.
 
 To run without root, see [Shizuku mode](#shizuku-mode).
@@ -131,8 +133,7 @@ In Shizuku mode the three switches on the Network tab are disabled. Their saved 
 - Only connected devices can be given a rate limit
 - Material Web, used by the web settings, is in maintenance mode and has no M3 Expressive components; the Expressive layout is imitated with CSS
 - Web settings use plain HTTP and rely on the hotspot's Wi-Fi encryption. With an open hotspot, others on it can see the login traffic
-- Web settings have not been tested on the phone
-- Not yet verified on the phone: that client isolation actually isolates devices (only the stored setting was checked), and the effect of a rate limit on a real download (only the dropping of packets above the rate was checked)
+- Not yet verified on the phone: that client isolation actually isolates devices (only the stored setting was checked), the effect of a rate limit on a real download (only the dropping of packets above the rate was checked), and on the web settings page anything beyond signing in and showing the passphrase, as well as the page in Shizuku mode
 
 ## Development
 

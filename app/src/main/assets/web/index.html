@@ -80,7 +80,7 @@
   main.with-toolbar { padding-bottom: calc(var(--dock-height) + var(--dock-margin) + 112px); }
 
   .section-header { font: 500 14px/20px var(--md-ref-typeface-plain); letter-spacing: .1px; color: var(--md-sys-color-primary); margin: 24px 16px 8px; }
-  .hint { font: 400 12px/16px var(--md-ref-typeface-plain); letter-spacing: .4px; color: var(--md-sys-color-on-surface-variant); margin: 0; }
+  .hint { font: 400 12px/16px var(--md-ref-typeface-plain); color: var(--md-sys-color-on-surface-variant); margin: 0; }
   .hint.error { color: var(--md-sys-color-error); }
   .banner { margin-top: 8px; padding: 16px; border-radius: 16px; background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); font-size: 14px; }
 
@@ -140,6 +140,10 @@
   .tile .head svg { width: 20px; height: 20px; }
   .tile .value { font: 500 28px/36px var(--md-ref-typeface-brand); }
   .tile .value small { font: 400 14px/20px var(--md-ref-typeface-plain); margin-left: 4px; }
+  /* 裝置對話框裡的流量卡，對應 App 裝置面板的 StatTile */
+  .tile.compact { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-radius: 16px; padding: 16px; gap: 0; }
+  .tile.compact .value { font: 500 22px/28px var(--md-ref-typeface-brand); }
+  .tile.compact .hint { color: inherit; }
   .card-hint { background: var(--md-sys-color-surface-bright); border-radius: 28px; padding: 20px; }
 
   /* ---------- 裝置頭像 ---------- */
@@ -166,6 +170,18 @@
   #device-dialog { --md-dialog-container-color: var(--md-sys-color-surface-container-low); max-width: 560px; width: calc(100% - 32px); }
   .sheet-head { display: flex; align-items: center; gap: 16px; }
   .sheet-head .name { font: 400 24px/32px var(--md-ref-typeface-brand); overflow-wrap: anywhere; }
+  .dialog-body .section-header { margin-left: 0; }
+  .dialog-body .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 12px; }
+  .dialog-body .field-label { margin-bottom: 8px; }
+  .dialog-body .apply { margin-top: 12px; }
+  /* 兩個限速欄位並排；窄螢幕改成上下排，標籤才不會被截斷 */
+  .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 479px) { .field-pair { grid-template-columns: 1fr; } }
+  .dialog-body .limit-hint { margin: 4px 0 12px; }
+  .sheet-head .tags { justify-content: flex-start; }
+  .hero > .hint { color: inherit; }
+  .restart-hint { margin: 12px 16px 0; }
+  #net-root-hint { margin-top: 8px; }
   .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .dialog-body { display: flex; flex-direction: column; gap: 0; }
   .details { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; }
@@ -208,7 +224,7 @@
   .snackbar {
     position: fixed; z-index: 4; left: 16px; right: 16px; max-width: 560px; margin: 0 auto;
     bottom: calc(var(--dock-height) + var(--dock-margin) + 16px + env(safe-area-inset-bottom));
-    padding: 14px 16px; border-radius: 4px; font-size: 14px;
+    padding: 16px; border-radius: 4px; font: 400 14px/20px var(--md-ref-typeface-plain);
     background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);
     box-shadow: 0 3px 8px rgb(0 0 0 / .25); transition: opacity .2s, transform .2s;
   }
@@ -298,7 +314,7 @@
             </div>
           </div>
           <md-filled-button id="hs-off" has-icon><svg slot="icon" class="icon"><use href="#i-power"/></svg>關閉熱點</md-filled-button>
-          <p class="hint" style="color: inherit">網頁只在熱點開啟時運作；關閉後要在手機上重新開啟。</p>
+          <p class="hint">網頁只在熱點開啟時運作；關閉後要在手機上重新開啟。</p>
         </div>
 
         <div class="section-header">網路速度</div>
@@ -334,7 +350,7 @@
           <div class="seg" data-switch="hs-isolation"><md-list-item type="text"><div slot="headline">裝置間隔離</div><div slot="supporting-text">開啟後連線裝置彼此無法直接連線，只能連到這支手機與外部網路。</div><md-switch slot="end" id="hs-isolation" aria-label="裝置間隔離"></md-switch></md-list-item></div>
         </div>
         <div id="hs-error" class="banner" role="alert" hidden></div>
-        <p class="hint" id="hs-restart" style="margin: 12px 16px 0" hidden>熱點開啟中，儲存後會重新啟動，已連線的裝置（包括這台）會暫時斷線。</p>
+        <p class="hint restart-hint" id="hs-restart" hidden>熱點開啟中，儲存後會重新啟動，已連線的裝置（包括這台）會暫時斷線。</p>
       </div>
     </section>
 
@@ -349,7 +365,7 @@
 
     <!-- 網路 -->
     <section data-panel="network" hidden>
-      <div class="group" id="net-root-hint" style="margin-top: 8px" hidden>
+      <div class="group" id="net-root-hint" hidden>
         <div class="seg surface"><p class="hint">路由控制、自訂內網與流量統計需要 Root 模式，目前在 Shizuku 模式下無法使用。</p></div>
       </div>
 
@@ -935,7 +951,16 @@ async function deviceAct(path, body, success) {
 }
 
 function sectionHeader(text) {
-  return el("div", { className: "section-header", textContent: text, style: "margin-left: 0" });
+  return el("div", { className: "section-header", textContent: text });
+}
+
+/** 對話框裡的小流量卡：標籤、放大的速率與累計用量，與 App 的 StatTile 相同。 */
+function compactTile(label, rate, total) {
+  return el("div", { className: "tile compact" }, [
+    el("div", { className: "head", textContent: label }),
+    el("div", { className: "value", textContent: formatRate(rate) }),
+    el("p", { className: "hint", textContent: `累計 ${formatBytes(total)}` }),
+  ]);
 }
 
 function renderDeviceDialog() {
@@ -949,7 +974,7 @@ function renderDeviceDialog() {
 
   $("dd-head").replaceChildren(
     avatar(mac, name, { large: true, dim: kind !== "connected" }),
-    el("div", {}, [el("div", { className: "name", textContent: name }), el("div", { className: "tags", style: "justify-content: flex-start" }, deviceTags(device))]),
+    el("div", {}, [el("div", { className: "name", textContent: name }), el("div", { className: "tags" }, deviceTags(device))]),
   );
 
   const body = [];
@@ -957,8 +982,8 @@ function renderDeviceDialog() {
   // 流量
   if (device.traffic) {
     body.push(sectionHeader("流量"), el("div", { className: "tiles" }, [
-      el("div", { className: "tile up", style: "padding: 16px" }, [el("div", { className: "head" }, [icon("up"), "上傳"]), el("div", { textContent: formatRate(device.traffic.upRate) }), el("p", { className: "hint", textContent: `累計 ${formatBytes(device.traffic.up)}` })]),
-      el("div", { className: "tile down", style: "padding: 16px" }, [el("div", { className: "head" }, [icon("down"), "下載"]), el("div", { textContent: formatRate(device.traffic.downRate) }), el("p", { className: "hint", textContent: `累計 ${formatBytes(device.traffic.down)}` })]),
+      compactTile("上傳", device.traffic.upRate, device.traffic.up),
+      compactTile("下載", device.traffic.downRate, device.traffic.down),
     ]));
   }
 
@@ -984,10 +1009,10 @@ function renderDeviceDialog() {
     });
     body.push(
       sectionHeader("路由"),
-      el("label", { style: "display:flex; align-items:center; justify-content:space-between; padding: 4px 0 12px" }, ["允許上網", internet]),
-      el("div", { className: "label-large", textContent: "出口", style: "margin-bottom: 8px" }),
+      el("label", { className: "switch-row" }, ["允許上網", internet]),
+      el("div", { className: "label-large field-label", textContent: "出口" }),
       chips,
-      el("div", { style: "margin-top: 12px" }, [applyRouting]),
+      el("div", { className: "apply" }, [applyRouting]),
     );
   }
 
@@ -1001,8 +1026,8 @@ function renderDeviceDialog() {
     applyLimit.addEventListener("click", () => deviceAct("/api/devices/limit", { mac, upKbit: toKbit(up), downKbit: toKbit(down) }, "已更新限速。"));
     body.push(
       sectionHeader("限速"),
-      el("div", { className: "tiles" }, [down, up]),
-      el("p", { className: "hint", textContent: "留空代表不限制，可輸入小數，例如 0.5。", style: "margin: 4px 0 12px" }),
+      el("div", { className: "field-pair" }, [down, up]),
+      el("p", { className: "hint limit-hint", textContent: "留空代表不限制，可輸入小數，例如 0.5。" }),
       el("div", {}, [applyLimit]),
     );
   }

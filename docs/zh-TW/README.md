@@ -22,6 +22,8 @@ AdvanceHotspot 是一個 Android app，在已 root 的手機上擴充系統 Wi-F
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+debug 版與 release 版的簽章金鑰不同，無法直接覆蓋安裝。請先解除安裝 release 版，這會一併清除 root 授權與 app 設定。
+
 套件名稱是 `net.oh4ma.advancehotspot`。KernelSU 不會跳出授權提示。請開啟 KernelSU 管理器，替 AdvanceHotspot 開啟超級使用者權限，再回到 app 的「環境」分頁下拉重新整理。
 
 不使用 root 時，請改看 [Shizuku 模式](#shizuku-模式)。
@@ -129,8 +131,7 @@ Shizuku 模式下，「網路」分頁的三個開關會停用，原本的設定
 - 只有連線中的裝置可以設定速率上限
 - 網頁設定使用的 Material Web 目前處於維護模式，沒有在積極開發，也沒有 M3 Expressive 元件；Expressive 的版面是以 CSS 仿製的
 - 網頁設定只用 HTTP，安全性依賴熱點本身的 Wi-Fi 加密；熱點設為無密碼時，同一熱點上的其他人可以看到登入流量
-- 網頁設定沒有在實機上驗證過
-- 尚未在實機上驗證的部分：裝置間隔離是否真的隔離裝置（只驗證了設定能寫入）、限速對實際下載的效果（只驗證了規則會丟棄超速封包）
+- 尚未在實機上驗證的部分：裝置間隔離是否真的隔離裝置（只驗證了設定能寫入）、限速對實際下載的效果（只驗證了規則會丟棄超速封包）、網頁設定中登入與顯示密碼以外的操作，以及 Shizuku 模式下的網頁設定
 
 ## 開發
 
