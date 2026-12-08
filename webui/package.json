@@ -1,0 +1,11 @@
+{
+  "name": "advancehotspot-webui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/components.js --minify --target=browser --format=esm --outfile=../app/src/main/assets/web/material.js"
+  },
+  "dependencies": {
+    "@material/web": "2.5.0"
+  }
+}

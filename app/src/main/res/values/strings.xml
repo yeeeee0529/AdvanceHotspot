@@ -171,4 +171,24 @@
     <string name="ip_unknown">未知</string>
     <string name="ip_organization">組織</string>
     <string name="ip_failed">無法偵測出口 IP：%1$s</string>
+
+    <string name="web_title">網頁設定</string>
+    <string name="web_switch">啟用網頁設定</string>
+    <string name="web_description">熱點開啟時，連上熱點的裝置可以用瀏覽器開啟網址、輸入密碼後設定本 app。只接受來自熱點的連線。</string>
+    <string name="web_needs_password">請先在下方設定密碼。</string>
+    <string name="web_waiting">熱點開啟後才會執行。</string>
+    <string name="web_failed">無法啟動網頁設定：%1$s</string>
+    <string name="web_local_network_needed">需要「存取區域網路裝置」權限，熱點裡的裝置才連得到網頁。</string>
+    <string name="web_local_network_grant">授予權限</string>
+    <string name="web_address_label">網址</string>
+    <string name="web_address_hint">在連上熱點的裝置上用瀏覽器開啟。網頁只用 HTTP，由熱點的 Wi-Fi 加密保護。</string>
+    <string name="web_password">網頁密碼</string>
+    <string name="web_password_hint">至少 %1$d 個字元。</string>
+    <string name="web_password_hint_change">已設定密碼；修改後按「設定密碼」即可更換，已登入的網頁需要重新登入。</string>
+    <string name="web_password_saved">已更新密碼。</string>
+    <string name="web_password_error">密碼至少要 %1$d 個字元。</string>
+    <string name="web_password_set">設定密碼</string>
+    <string name="web_port">連接埠</string>
+    <string name="web_port_hint">%1$d 到 %2$d 之間。</string>
+    <string name="web_port_error">請輸入 %1$d 到 %2$d 之間的數字。</string>
 </resources>

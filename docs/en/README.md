@@ -37,6 +37,7 @@ To run without root, see [Shizuku mode](#shizuku-mode).
 - Intranet: custom subnet and gateway, static IP binding by MAC, local DNS names, client isolation
 - Per-device traffic statistics and rate limits
 - Public IP and total hotspot speed on the Hotspot tab
+- Web settings: devices on the hotspot can configure the app in a browser after entering a password, for when the phone is out of reach
 - Shizuku mode: hotspot settings, on/off and device management without root
 
 ## Usage
@@ -73,6 +74,28 @@ Turning the hotspot off in the app stops the service and clears the notification
 
 The public IP comes from public lookup services, tried in order: ident.me, ipwho.is, api.ip.sb. The request uses the phone's current default network, so with a VPN up it shows the VPN's exit. It is looked up again when the app opens, when the default network changes, and on refresh. This is the app's only outbound connection and the reason it holds the `INTERNET` permission.
 
+### Web settings
+
+When the phone is out of reach, a laptop or another phone connected to the hotspot can configure the app in a browser.
+
+1. Under Web settings on the Network tab, set a password (at least 8 characters), then turn on Enable web settings
+2. Once the hotspot is on, the same section shows the address, for example `http://10.77.0.1:8080`; with the custom intranet on it is the intranet gateway
+3. Open the address on a device connected to the hotspot and enter the password
+
+The page offers the same functions as the app: hotspot status, settings and turning it off; device nicknames, blocking, temporary disconnect, routing, rate limits and static IPs; and the switches and global settings for routing, intranet and traffic. The page is in Traditional Chinese only.
+
+The page is built with [Material Web](https://github.com/material-components/material-web) components and follows the app's layout: segmented lists, the hotspot status card, speed tiles, a floating navigation bar (a navigation rail on the left when the browser is at least 840 px wide), a floating save bar for unsaved changes, and device details in a dialog. Its colors come from the phone's current dynamic color (Material You) and follow the browser's light or dark setting. The components are bundled in the APK, so no internet access is needed.
+
+- It runs only while the hotspot is on and accepts only connections that arrive on the hotspot interface. Devices on the phone's Wi-Fi, mobile data or VPN cannot reach it
+- Turning the hotspot off from the page also stops the page; turn the hotspot back on from the phone
+- Saving hotspot settings from the page restarts the hotspot, so connected devices, including the one showing the page, drop briefly
+- The port defaults to 8080 and can be changed in the same section. Changing the password or port signs out every open page
+- Web logins are checked against a PBKDF2 hash of the password; the app also keeps the password in its private storage so the Network tab can show it
+- From Android 17 the app needs the "local network devices" permission before devices on the hotspot can reach the page; it is requested when web settings are switched on
+- After 5 wrong passwords in a row from one address, logins from that address are refused for 5 minutes
+- The page shows the current hotspot passphrase behind a show/hide button, as the app does
+- In Root mode the helper listens on the hotspot as the shell user and relays connections to the app, so devices on the hotspot can still reach the page while a VPN that covers this app (for example a non-bypassable WireGuard tunnel) is on; in Shizuku mode the app listens itself and such a VPN blocks the page
+
 ### Shizuku mode
 
 Switch between Root and Shizuku under Privilege mode (特權模式) on the Environment tab. Root is the default.
@@ -106,6 +129,9 @@ In Shizuku mode the three switches on the Network tab are disabled. Their saved 
 - Devices that are already connected keep their old address until they reconnect or their lease runs out. The same applies after turning the intranet off, so reconnect devices then
 - Turning routing or traffic statistics off does not re-attach the system's tethering BPF offload programs. They return the next time the hotspot starts
 - Only connected devices can be given a rate limit
+- Material Web, used by the web settings, is in maintenance mode and has no M3 Expressive components; the Expressive layout is imitated with CSS
+- Web settings use plain HTTP and rely on the hotspot's Wi-Fi encryption. With an open hotspot, others on it can see the login traffic
+- Web settings have not been tested on the phone
 - Not yet verified on the phone: that client isolation actually isolates devices (only the stored setting was checked), and the effect of a rate limit on a real download (only the dropping of packets above the rate was checked)
 
 ## Development
@@ -131,9 +157,16 @@ Sources live under `app/src/main/kotlin/net/oh4ma/advancehotspot/`:
 | `intranet` | Custom subnet settings and the script generator that manages dnsmasq and the DHCP redirect |
 | `traffic` | Counting and rate limit rules, counter parsing, stored limits and totals |
 | `system` | Device and network probing, command output parsers, public IP lookup |
+| `web` | Web settings: a minimal HTTP server, login and sessions, the JSON API; the page is `app/src/main/assets/web/index.html` |
 | `ui` | Jetpack Compose screens, shared components and view models |
 
-Unit tests cover only the pure script generators and parsers. When a change touches the helper, routing, intranet or traffic code, test it on the phone.
+The web settings' Material Web components are bundled by `webui/` with Bun into `app/src/main/assets/web/material.js`, which is committed, so Gradle and CI do not need Bun. To add or remove components, edit `webui/src/components.js` and run:
+
+```bash
+cd webui && bun install && bun run build
+```
+
+Unit tests cover only the pure script generators and parsers, plus the web settings' HTTP parsing, sessions and password hashing. When a change touches the helper, routing, intranet or traffic code, test it on the phone.
 
 ## How it works
 

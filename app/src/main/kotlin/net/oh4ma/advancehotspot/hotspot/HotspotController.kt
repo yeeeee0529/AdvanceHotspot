@@ -43,6 +43,9 @@ class HotspotController(private val apkPath: String) {
     /** 啟動 helper 監看模式的完整指令；會持續執行直到 shell 關閉。 */
     fun watchCommand(): String = helperCommand("watch")
 
+    /** 啟動網頁設定轉接的完整指令（只用於 root 模式）；會持續執行直到 shell 關閉。 */
+    fun relayCommand(publicPort: Int, internalPort: Int): String = helperCommand("relay", "$publicPort", "$internalPort")
+
     /** 解析監看模式輸出的一行；不是事件行時回傳 null。 */
     fun parseWatchEvent(line: String): ClientSnapshot? {
         if (!line.startsWith(HelperMain.EVENT_PREFIX)) return null

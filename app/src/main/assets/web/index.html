@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Advance Hotspot 網頁設定</title>
+<script type="module" src="/material.js"></script>
+<style>
+  /* 預設配色；登入前就會由 /api/theme 換成手機目前的動態配色 */
+  :root {
+    color-scheme: light dark;
+    --md-sys-color-primary: #00696b; --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #9cf1f2; --md-sys-color-on-primary-container: #004f51;
+    --md-sys-color-secondary: #4a6363; --md-sys-color-on-secondary: #ffffff;
+    --md-sys-color-secondary-container: #cce8e7; --md-sys-color-on-secondary-container: #324b4b;
+    --md-sys-color-tertiary: #4b607c; --md-sys-color-on-tertiary: #ffffff;
+    --md-sys-color-tertiary-container: #d3e4ff; --md-sys-color-on-tertiary-container: #334863;
+    --md-sys-color-error: #ba1a1a; --md-sys-color-on-error: #ffffff;
+    --md-sys-color-error-container: #ffdad6; --md-sys-color-on-error-container: #93000a;
+    --md-sys-color-surface: #f4fbfa; --md-sys-color-on-surface: #161d1d;
+    --md-sys-color-surface-variant: #dae4e4; --md-sys-color-on-surface-variant: #3f4948;
+    --md-sys-color-surface-bright: #f4fbfa; --md-sys-color-surface-dim: #d5dbda;
+    --md-sys-color-surface-container-lowest: #ffffff; --md-sys-color-surface-container-low: #eff5f4;
+    --md-sys-color-surface-container: #e9efee; --md-sys-color-surface-container-high: #e3e9e9;
+    --md-sys-color-surface-container-highest: #dde4e3;
+    --md-sys-color-outline: #6f7979; --md-sys-color-outline-variant: #bec8c8;
+    --md-sys-color-inverse-surface: #2b3231; --md-sys-color-inverse-on-surface: #ecf2f1;
+    --md-sys-color-inverse-primary: #80d4d6; --md-sys-color-scrim: #000000;
+    @media (prefers-color-scheme: dark) {
+      --md-sys-color-primary: #80d4d6; --md-sys-color-on-primary: #003738;
+      --md-sys-color-primary-container: #004f51; --md-sys-color-on-primary-container: #9cf1f2;
+      --md-sys-color-secondary: #b0cccb; --md-sys-color-on-secondary: #1b3435;
+      --md-sys-color-secondary-container: #324b4b; --md-sys-color-on-secondary-container: #cce8e7;
+      --md-sys-color-tertiary: #b3c8e8; --md-sys-color-on-tertiary: #1c314b;
+      --md-sys-color-tertiary-container: #334863; --md-sys-color-on-tertiary-container: #d3e4ff;
+      --md-sys-color-error: #ffb4ab; --md-sys-color-on-error: #690005;
+      --md-sys-color-error-container: #93000a; --md-sys-color-on-error-container: #ffdad6;
+      --md-sys-color-surface: #0e1515; --md-sys-color-on-surface: #dde4e3;
+      --md-sys-color-surface-variant: #3f4948; --md-sys-color-on-surface-variant: #bec8c8;
+      --md-sys-color-surface-bright: #343a3a; --md-sys-color-surface-dim: #0e1515;
+      --md-sys-color-surface-container-lowest: #090f0f; --md-sys-color-surface-container-low: #161d1d;
+      --md-sys-color-surface-container: #1a2121; --md-sys-color-surface-container-high: #252b2b;
+      --md-sys-color-surface-container-highest: #2f3636;
+      --md-sys-color-outline: #899392; --md-sys-color-outline-variant: #3f4948;
+      --md-sys-color-inverse-surface: #dde4e3; --md-sys-color-inverse-on-surface: #2b3231;
+      --md-sys-color-inverse-primary: #00696b;
+    }
+    --md-ref-typeface-brand: "Google Sans Flex", "Google Sans", Roboto, "Noto Sans TC", system-ui, sans-serif;
+    --md-ref-typeface-plain: Roboto, "Noto Sans TC", system-ui, sans-serif;
+    /* 與 App 的分段清單相同：整組首尾大圓角，中間小圓角，項目之間留細縫 */
+    --segment-outer: 20px;
+    --segment-inner: 4px;
+    --segment-gap: 2px;
+    --dock-height: 64px;
+    --dock-margin: 20px;
+    accent-color: var(--md-sys-color-primary);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--md-sys-color-surface-container); }
+  body {
+    margin: 0; min-height: 100dvh; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface);
+    font: 400 16px/1.5 var(--md-ref-typeface-plain); -webkit-tap-highlight-color: transparent;
+    /* 速率每 5 秒更新，等寬數字讓數值不會左右跳動 */
+    font-variant-numeric: tabular-nums;
+  }
+  [hidden] { display: none !important; }
+  svg.icon { width: 24px; height: 24px; fill: currentColor; flex: none; }
+
+  /* ---------- 頂部列 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 2; background: var(--md-sys-color-surface-container);
+    max-width: 720px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px 12px;
+    display: flex; align-items: flex-end; gap: 8px;
+  }
+  .topbar h1 { flex: 1; margin: 0; font: 400 36px/44px var(--md-ref-typeface-brand); }
+  .topbar .subtitle { display: block; font: 500 14px/20px var(--md-ref-typeface-plain); color: var(--md-sys-color-on-surface-variant); }
+
+  main { max-width: 720px; margin: 0 auto; padding: 0 16px calc(var(--dock-height) + var(--dock-margin) + 32px); }
+  main.with-toolbar { padding-bottom: calc(var(--dock-height) + var(--dock-margin) + 112px); }
+
+  .section-header { font: 500 14px/20px var(--md-ref-typeface-plain); letter-spacing: .1px; color: var(--md-sys-color-primary); margin: 24px 16px 8px; }
+  .hint { font: 400 12px/16px var(--md-ref-typeface-plain); letter-spacing: .4px; color: var(--md-sys-color-on-surface-variant); margin: 0; }
+  .hint.error { color: var(--md-sys-color-error); }
+  .banner { margin-top: 8px; padding: 16px; border-radius: 16px; background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); font-size: 14px; }
+
+  /* ---------- 分段清單 ---------- */
+  .group { display: flex; flex-direction: column; gap: var(--segment-gap); }
+  .seg { position: relative; overflow: hidden; background: var(--md-sys-color-surface-bright); border-radius: var(--segment-inner); }
+  .group > .seg:first-child { border-top-left-radius: var(--segment-outer); border-top-right-radius: var(--segment-outer); }
+  .group > .seg:last-child { border-bottom-left-radius: var(--segment-outer); border-bottom-right-radius: var(--segment-outer); }
+  .seg.surface { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .seg md-list-item { --md-list-item-container-color: transparent; }
+  .seg.clickable { cursor: pointer; }
+  .seg.disabled { opacity: .38; pointer-events: none; }
+  .label-large { font: 500 14px/20px var(--md-ref-typeface-plain); letter-spacing: .1px; }
+  md-outlined-text-field, md-outlined-select { width: 100%; }
+  .field-row { display: flex; gap: 12px; align-items: flex-start; }
+  .field-row > :first-child { flex: 1; min-width: 0; }
+  .field-row > md-filled-tonal-button { margin-top: 8px; }
+
+  /* ---------- 相連按鈕群組（App 的 ConnectedChoiceGroup） ---------- */
+  .connected { display: flex; gap: 2px; }
+  .connected button {
+    position: relative; flex: 1 0 auto; height: 40px; border: 0; padding: 0 12px; cursor: pointer; white-space: nowrap;
+    font: 500 14px/20px var(--md-ref-typeface-plain); border-radius: 8px;
+    background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+    transition: border-radius .2s cubic-bezier(.2, 0, 0, 1), background-color .2s;
+  }
+  .connected button:first-child { border-radius: 20px 8px 8px 20px; }
+  .connected button:last-child { border-radius: 8px 20px 20px 8px; }
+  .connected button[aria-pressed="true"] { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 20px; }
+  .connected button:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* 密碼欄的顯示／隱藏按鈕，與 App 的眼睛圖示相同 */
+  .reveal { width: 40px; height: 40px; margin-right: 4px; border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+    display: grid; place-items: center; color: var(--md-sys-color-on-surface-variant); transition: background-color .2s cubic-bezier(.2, 0, 0, 1); }
+  .reveal:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 8%, transparent); }
+  .reveal:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 0; }
+
+  /* ---------- 熱點狀態卡 ---------- */
+  .hero { margin-top: 8px; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 16px;
+    background: var(--md-sys-color-surface-bright); color: var(--md-sys-color-on-surface); transition: background-color .3s; }
+  .hero.on { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  .hero .row { display: flex; align-items: center; gap: 20px; }
+  .badge { position: relative; width: 88px; height: 88px; flex: none; display: grid; place-items: center; }
+  .badge svg.shape { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--md-sys-color-surface-container-highest); transition: fill .3s; }
+  .hero.on .badge svg.shape { fill: var(--md-sys-color-primary); }
+  .badge svg.icon { position: relative; width: 40px; height: 40px; color: var(--md-sys-color-on-surface-variant); }
+  .hero.on .badge svg.icon { color: var(--md-sys-color-on-primary); }
+  .hero .state { font: 500 32px/40px var(--md-ref-typeface-brand); }
+  .hero .meta { font-size: 14px; line-height: 20px; }
+  /* 與 App 的 ToggleButton 相同：熱點開啟時是已選取（primary）的樣式 */
+  .hero md-filled-button { width: 100%; --md-filled-button-container-height: 56px; --md-filled-button-label-text-size: 16px; }
+
+  /* ---------- 速度卡 ---------- */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { background: var(--md-sys-color-surface-bright); border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .tile .head { display: flex; align-items: center; gap: 8px; font: 500 14px/20px var(--md-ref-typeface-plain); }
+  .tile .head svg { width: 20px; height: 20px; }
+  .tile .value { font: 500 28px/36px var(--md-ref-typeface-brand); }
+  .tile .value small { font: 400 14px/20px var(--md-ref-typeface-plain); margin-left: 4px; }
+  .card-hint { background: var(--md-sys-color-surface-bright); border-radius: 28px; padding: 20px; }
+
+  /* ---------- 裝置頭像 ---------- */
+  .avatar { width: 40px; height: 40px; display: grid; place-items: center; flex: none; font: 500 16px/1 var(--md-ref-typeface-brand); }
+  .avatar.large { width: 72px; height: 72px; font-size: 28px; }
+  .avatar.c0 { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  .avatar.c1 { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .avatar.c2 { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+  .avatar.dim { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); }
+  .avatar.s0 { border-radius: 50%; }
+  .avatar.s1 { border-radius: 30%; }
+  .avatar.s2 { border-radius: 50% 50% 50% 18%; }
+  .avatar.s3 { border-radius: 42% 58% 55% 45% / 50% 44% 56% 50%; }
+  .avatar.s4 { border-radius: 18% 50% 18% 50%; }
+  .tag { font: 500 12px/16px var(--md-ref-typeface-plain); padding: 4px 8px; border-radius: 8px; white-space: nowrap;
+    background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); }
+  /* 只有「這台」是實心標籤；狀態標籤用外框，避免同一列有兩個搶眼的色塊 */
+  .tag.error { background: transparent; color: var(--md-sys-color-error); box-shadow: inset 0 0 0 1px var(--md-sys-color-error); }
+  .tag.self { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .empty { padding: 20px 16px; }
+
+  /* ---------- 裝置對話框 ---------- */
+  #device-dialog { --md-dialog-container-color: var(--md-sys-color-surface-container-low); max-width: 560px; width: calc(100% - 32px); }
+  .sheet-head { display: flex; align-items: center; gap: 16px; }
+  .sheet-head .name { font: 400 24px/32px var(--md-ref-typeface-brand); overflow-wrap: anywhere; }
+  .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .dialog-body { display: flex; flex-direction: column; gap: 0; }
+  .details { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; }
+  .details dt { color: var(--md-sys-color-on-surface-variant); }
+  .details dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, "Roboto Mono", monospace; }
+
+  /* ---------- 浮動導覽列（App 的 FloatingNavigationDock） ---------- */
+  .dock {
+    position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-margin) + env(safe-area-inset-bottom));
+    height: var(--dock-height); padding: 4px; border-radius: 999px; display: flex;
+    background: color-mix(in srgb, var(--md-sys-color-surface-bright) 88%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 6px 18px rgb(0 0 0 / .18), 0 1px 3px rgb(0 0 0 / .12);
+  }
+  .dock button {
+    position: relative; width: 86px; border: 0; background: transparent; color: var(--md-sys-color-on-surface-variant);
+    border-radius: 999px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font: 500 10px/14px var(--md-ref-typeface-plain); transition: background-color .25s, color .25s;
+  }
+  .dock button svg.icon { width: 28px; height: 28px; transition: transform .2s cubic-bezier(.2, 0, 0, 1); }
+  .dock button[aria-current="page"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .dock button:active svg.icon { transform: scale(.88); }
+  .dock button:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: -3px; }
+
+  /* ---------- 浮動儲存工具列 ---------- */
+  .toolbar {
+    position: fixed; z-index: 3; left: 50%; transform: translate(-50%, 0);
+    bottom: calc(var(--dock-height) + var(--dock-margin) + 16px + env(safe-area-inset-bottom));
+    display: flex; gap: 8px; padding: 8px; border-radius: 999px;
+    background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+    box-shadow: 0 6px 18px rgb(0 0 0 / .2); transition: transform .3s cubic-bezier(.2, 0, 0, 1), opacity .2s;
+  }
+  .toolbar[hidden] { display: flex !important; transform: translate(-50%, 160%); opacity: 0; pointer-events: none; }
+  .toolbar md-text-button { --md-text-button-label-text-color: var(--md-sys-color-on-primary-container); --md-text-button-icon-color: var(--md-sys-color-on-primary-container); }
+
+  /* 對話框開啟時，浮動的導覽列與工具列讓位，與 App 的底部面板一樣蓋住它們 */
+  body.dialog-open .dock, body.dialog-open .toolbar { opacity: 0; pointer-events: none; }
+
+  /* ---------- Snackbar ---------- */
+  .snackbar {
+    position: fixed; z-index: 4; left: 16px; right: 16px; max-width: 560px; margin: 0 auto;
+    bottom: calc(var(--dock-height) + var(--dock-margin) + 16px + env(safe-area-inset-bottom));
+    padding: 14px 16px; border-radius: 4px; font-size: 14px;
+    background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);
+    box-shadow: 0 3px 8px rgb(0 0 0 / .25); transition: opacity .2s, transform .2s;
+  }
+  .snackbar[hidden] { display: block !important; opacity: 0; transform: translateY(16px); pointer-events: none; }
+
+  /* ---------- 登入 ---------- */
+  .login { max-width: 420px; margin: 8vh auto 0; padding: 0 16px; }
+  .login .hero { align-items: center; text-align: center; }
+  .login form { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+  .loading { display: grid; place-items: center; min-height: 320px; }
+
+  /* ---------- 寬螢幕：底部導覽列改成左側導覽軌（M3 navigation rail） ---------- */
+  @media (min-width: 840px) {
+    :root { --rail-width: 96px; }
+    #app { padding-left: var(--rail-width); }
+    .topbar { max-width: 840px; padding-left: 24px; padding-right: 24px; }
+    main { max-width: 840px; padding: 0 24px 32px; }
+    main.with-toolbar { padding-bottom: 112px; }
+    .dock {
+      left: 0; top: 0; bottom: 0; transform: none; width: var(--rail-width); height: auto;
+      flex-direction: column; align-items: center; gap: 12px; padding: max(32px, env(safe-area-inset-top)) 0 0;
+      border-radius: 0; background: var(--md-sys-color-surface-container); box-shadow: none;
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+    }
+    .dock button { width: 80px; height: 56px; gap: 4px; font-size: 12px; line-height: 16px; border-radius: 16px; }
+    .dock button[aria-current="page"] { background: transparent; color: var(--md-sys-color-on-surface); }
+    /* 選取指示只包住圖示，與 M3 導覽軌相同 */
+    .dock button svg.icon { width: 56px; height: 32px; padding: 4px 16px; border-radius: 16px; transition: background-color .2s cubic-bezier(.2, 0, 0, 1); }
+    .dock button[aria-current="page"] svg.icon { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    .dock button:active svg.icon { transform: none; }
+    .toolbar { left: calc(50% + var(--rail-width) / 2); bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .snackbar { left: calc(var(--rail-width) + 24px); right: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); }
+    body:has(#toolbar:not([hidden])) .snackbar { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  }
+</style>
+</head>
+<body>
+<!-- App 的圖示，取自 res/drawable 的 vector path -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-hotspot" viewBox="0 0 24 24"><path d="M12,11c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM18,13c0,-3.31 -2.69,-6 -6,-6s-6,2.69 -6,6c0,2.22 1.21,4.15 3,5.19l1,-1.74c-1.19,-0.7 -2,-1.97 -2,-3.45 0,-2.21 1.79,-4 4,-4s4,1.79 4,4c0,1.48 -0.81,2.75 -2,3.45l1,1.74c1.79,-1.04 3,-2.97 3,-5.19zM12,3C6.48,3 2,7.48 2,13c0,3.7 2.01,6.92 4.99,8.65l1,-1.73C5.61,18.53 4,15.96 4,13c0,-4.42 3.58,-8 8,-8s8,3.58 8,8c0,2.96 -1.61,5.53 -4,6.92l1,1.73c2.99,-1.73 5,-4.95 5,-8.65 0,-5.52 -4.48,-10 -10,-10z"/></symbol>
+  <symbol id="i-devices" viewBox="0 0 24 24"><path d="M4,6h18V4H4c-1.1,0 -2,0.9 -2,2v11H0v3h14v-3H4V6zM23,8h-6c-0.55,0 -1,0.45 -1,1v10c0,0.55 0.45,1 1,1h6c0.55,0 1,-0.45 1,-1V9c0,-0.55 -0.45,-1 -1,-1zM22,17h-4v-7h4v7z"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><path d="M22,11V3h-7v3H9V3H2v8h7V8h2v10h4v3h7v-8h-7v3h-2V8h2v3z"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M13,3h-2v10h2L13,3zM17.83,5.17l-1.42,1.42C17.99,7.86 19,9.81 19,12c0,3.87 -3.13,7 -7,7s-7,-3.13 -7,-7c0,-2.19 1.01,-4.14 2.58,-5.42L6.17,5.17C4.23,6.82 3,9.26 3,12c0,4.97 4.03,9 9,9s9,-4.03 9,-9c0,-2.74 -1.23,-5.18 -3.17,-6.83z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 960 960"><path d="M440,160L440,647L216,423L160,480L480,800L800,480L744,423L520,647L520,160L440,160Z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 960 960"><path d="M440,800L440,313L216,537L160,480L480,160L800,480L744,537L520,313L520,800L440,800Z"/></symbol>
+  <symbol id="i-block" viewBox="0 0 24 24"><path d="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM4,12c0,-4.42 3.58,-8 8,-8 1.85,0 3.55,0.63 4.9,1.69L5.69,16.9C4.63,15.55 4,13.85 4,12zM12,20c-1.85,0 -3.55,-0.63 -4.9,-1.69L18.31,7.1C19.37,8.45 20,10.15 20,12c0,4.42 -3.58,8 -8,8z"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 24 24"><path d="M20.38,8.57l-1.23,1.85a8,8 0,0 1,-0.22 7.58H5.07A8,8 0,0 1,15.58 6.85l1.85,-1.23A10,10 0,0 0,3.35 19a2,2 0,0 0,1.72 1h13.85a2,2 0,0 0,1.74 -1,10 10,0 0,0 -0.27,-10.44zM10.59,15.41a2,2 0,0 0,2.83 0l5.66,-8.49 -8.49,5.66a2,2 0,0 0,0 2.83z"/></symbol>
+  <symbol id="i-visibility" viewBox="0 0 24 24"><path d="M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5c-1.73,-4.39 -6,-7.5 -11,-7.5zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5zM12,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z"/></symbol>
+  <symbol id="i-visibility-off" viewBox="0 0 24 24"><path d="M12,7c2.76,0 5,2.24 5,5 0,0.65 -0.13,1.26 -0.36,1.83l2.92,2.92c1.51,-1.26 2.7,-2.89 3.43,-4.75 -1.73,-4.39 -6,-7.5 -11,-7.5 -1.4,0 -2.74,0.25 -3.98,0.7l2.16,2.16C10.74,7.13 11.35,7 12,7zM2,4.27l2.28,2.28 0.46,0.46C3.08,8.3 1.78,10.02 1,12c1.73,4.39 6,7.5 11,7.5 1.55,0 3.03,-0.3 4.38,-0.84l0.42,0.42L19.73,22 21,20.73 3.27,3 2,4.27zM7.53,9.8l1.55,1.55c-0.05,0.21 -0.08,0.43 -0.08,0.65 0,1.66 1.34,3 3,3 0.22,0 0.44,-0.03 0.65,-0.08l1.55,1.55c-0.67,0.33 -1.41,0.53 -2.2,0.53 -2.76,0 -5,-2.24 -5,-5 0,-0.79 0.2,-1.53 0.53,-2.2zM11.84,9.02l3.15,3.15 0.02,-0.16c0,-1.66 -1.34,-3 -3,-3l-0.17,0.01z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M12.5,8c-2.65,0 -5.05,0.99 -6.9,2.6L2,7v9h9l-3.62,-3.62c1.39,-1.16 3.16,-1.88 5.12,-1.88 3.54,0 6.55,2.31 7.6,5.5l2.37,-0.78C21.08,11.03 17.15,8 12.5,8z"/></symbol>
+  <symbol id="i-public" viewBox="0 0 24 24"><path d="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM11,19.93c-3.95,-0.49 -7,-3.85 -7,-7.93 0,-0.62 0.08,-1.21 0.21,-1.79L9,15v1c0,1.1 0.9,2 2,2v1.93zM17.9,17.39c-0.26,-0.81 -1,-1.39 -1.9,-1.39h-1v-3c0,-0.55 -0.45,-1 -1,-1L8,12v-2h2c0.55,0 1,-0.45 1,-1L11,7h2c1.1,0 2,-0.9 2,-2v-0.41c2.93,1.19 5,4.06 5,7.41 0,2.08 -0.8,3.97 -2.1,5.39z"/></symbol>
+</svg>
+
+<!-- 登入 -->
+<div class="login" id="login" hidden>
+  <div class="hero">
+    <div class="badge"><svg class="shape" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"/></svg><svg class="icon"><use href="#i-hotspot"/></svg></div>
+    <div><div class="state">Advance Hotspot</div><p class="hint">輸入在 App「網路」分頁設定的網頁密碼</p></div>
+    <form id="login-form">
+      <md-outlined-text-field id="login-password" label="網頁密碼" type="password" autocomplete="current-password" required></md-outlined-text-field>
+      <md-filled-button type="submit">登入</md-filled-button>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <h1><span id="title">熱點</span><span class="subtitle" id="subtitle"></span></h1>
+    <md-text-button id="logout">登出</md-text-button>
+  </header>
+
+  <main id="main">
+    <div id="global-error" class="banner" role="alert" hidden></div>
+
+    <!-- 熱點 -->
+    <section data-panel="hotspot">
+      <div class="loading" id="hs-loading"><md-circular-progress indeterminate></md-circular-progress></div>
+      <div id="hs-content" hidden>
+        <div class="hero" id="hs-hero">
+          <div class="row">
+            <div class="badge"><svg class="shape" viewBox="0 0 100 100"><path id="hs-shape"/></svg><svg class="icon"><use href="#i-hotspot"/></svg></div>
+            <div>
+              <div class="state" id="hs-state"></div>
+              <div class="meta" id="hs-channel-line"></div>
+              <div class="meta" id="hs-clients-line"></div>
+            </div>
+          </div>
+          <md-filled-button id="hs-off" has-icon><svg slot="icon" class="icon"><use href="#i-power"/></svg>關閉熱點</md-filled-button>
+          <p class="hint" style="color: inherit">網頁只在熱點開啟時運作；關閉後要在手機上重新開啟。</p>
+        </div>
+
+        <div class="section-header">網路速度</div>
+        <div id="speed"></div>
+
+        <div class="section-header">名稱與加密</div>
+        <div class="group">
+          <div class="seg surface"><md-outlined-text-field id="hs-ssid" label="網路名稱（SSID）"></md-outlined-text-field></div>
+          <div class="seg surface"><span class="label-large">加密方式</span><div class="connected" id="hs-security"></div></div>
+          <div class="seg surface" id="hs-pass-seg">
+            <md-outlined-text-field id="hs-pass" label="密碼" type="password" autocomplete="off">
+              <button type="button" slot="trailing-icon" class="reveal" id="hs-pass-reveal" aria-label="顯示密碼" aria-pressed="false"><svg class="icon"><use href="#i-visibility"/></svg></button>
+            </md-outlined-text-field>
+          </div>
+        </div>
+
+        <div class="section-header">頻段與頻道</div>
+        <div class="group">
+          <div class="seg surface"><span class="label-large">頻段</span><div class="connected" id="hs-band"></div><p class="hint" id="hs-band-hint"></p></div>
+          <div class="seg surface" id="hs-channel-seg">
+            <span class="label-large">頻道</span><div class="chips" id="hs-channel"></div>
+            <p class="hint">手機同時連著 Wi-Fi 時，系統可能改用與該 Wi-Fi 相同的頻道。</p>
+          </div>
+        </div>
+
+        <div class="section-header">進階</div>
+        <div class="group">
+          <div class="seg surface">
+            <md-outlined-text-field id="hs-max" label="最大連線裝置數" type="number" min="0" supporting-text="留空代表不限制。"></md-outlined-text-field>
+          </div>
+          <div class="seg" data-switch="hs-hidden"><md-list-item type="text"><div slot="headline">隱藏網路名稱</div><md-switch slot="end" id="hs-hidden" aria-label="隱藏網路名稱"></md-switch></md-list-item></div>
+          <div class="seg" data-switch="hs-autooff"><md-list-item type="text"><div slot="headline">沒有裝置連線時自動關閉</div><md-switch slot="end" id="hs-autooff" aria-label="沒有裝置連線時自動關閉"></md-switch></md-list-item></div>
+          <div class="seg" data-switch="hs-isolation"><md-list-item type="text"><div slot="headline">裝置間隔離</div><div slot="supporting-text">開啟後連線裝置彼此無法直接連線，只能連到這支手機與外部網路。</div><md-switch slot="end" id="hs-isolation" aria-label="裝置間隔離"></md-switch></md-list-item></div>
+        </div>
+        <div id="hs-error" class="banner" role="alert" hidden></div>
+        <p class="hint" id="hs-restart" style="margin: 12px 16px 0" hidden>熱點開啟中，儲存後會重新啟動，已連線的裝置（包括這台）會暫時斷線。</p>
+      </div>
+    </section>
+
+    <!-- 裝置 -->
+    <section data-panel="devices" hidden>
+      <div id="devices-error" class="banner" hidden></div>
+      <div class="section-header" id="dev-connected-title"></div>
+      <div class="group" id="dev-connected"></div>
+      <div id="dev-offline-wrap"><div class="section-header" id="dev-offline-title"></div><div class="group" id="dev-offline"></div></div>
+      <div id="dev-blocked-wrap"><div class="section-header" id="dev-blocked-title"></div><div class="group" id="dev-blocked"></div></div>
+    </section>
+
+    <!-- 網路 -->
+    <section data-panel="network" hidden>
+      <div class="group" id="net-root-hint" style="margin-top: 8px" hidden>
+        <div class="seg surface"><p class="hint">路由控制、自訂內網與流量統計需要 Root 模式，目前在 Shizuku 模式下無法使用。</p></div>
+      </div>
+
+      <div class="section-header">每裝置路由控制</div>
+      <div class="group">
+        <div class="seg" data-switch="rt-enabled" data-root>
+          <md-list-item type="text">
+            <svg slot="start" class="icon"><use href="#i-network"/></svg>
+            <div slot="headline">啟用路由控制</div>
+            <div slot="supporting-text">啟用後可個別設定裝置能否上網與從哪個網路出去。指定出口斷線時，該裝置會直接斷網，不會改走其他網路。</div>
+            <md-switch slot="end" id="rt-enabled" aria-label="啟用路由控制"></md-switch>
+          </md-list-item>
+        </div>
+        <div class="seg surface" id="rt-egress-seg"><span class="label-large">預設出口</span><md-chip-set id="rt-egress"></md-chip-set><p class="hint" id="rt-egress-status"></p></div>
+        <div class="seg surface" id="rt-status-seg"><span id="rt-status"></span><p class="hint error" id="rt-error" hidden></p></div>
+      </div>
+
+      <div class="section-header">自訂內網</div>
+      <div class="group">
+        <div class="seg" data-switch="in-enabled" data-root>
+          <md-list-item type="text">
+            <svg slot="start" class="icon"><use href="#i-devices"/></svg>
+            <div slot="headline">啟用自訂內網</div>
+            <div slot="supporting-text">由本 app 接手發放 IP 位址，可自訂網段、綁定固定 IP，並讓裝置以「名稱.lan」互相連線。開啟或關閉後，已連線的裝置要重新連線才會換到新網段。</div>
+            <md-switch slot="end" id="in-enabled" aria-label="啟用自訂內網"></md-switch>
+          </md-list-item>
+        </div>
+        <div class="seg surface" id="in-gateway-seg">
+          <div class="field-row">
+            <md-outlined-text-field id="in-gateway" label="閘道位址" inputmode="decimal" supporting-text="網段固定為 /24，例如 10.77.0.1"></md-outlined-text-field>
+            <md-filled-tonal-button id="in-apply">套用</md-filled-tonal-button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">流量統計與限速</div>
+      <div class="group">
+        <div class="seg" data-switch="tr-enabled" data-root>
+          <md-list-item type="text">
+            <svg slot="start" class="icon"><use href="#i-speed"/></svg>
+            <div slot="headline">啟用流量統計</div>
+            <div slot="supporting-text">統計每台裝置的即時速率與累計用量，並可個別限制上傳與下載速率。啟用時會停用系統的熱點轉送加速。</div>
+            <md-switch slot="end" id="tr-enabled" aria-label="啟用流量統計"></md-switch>
+          </md-list-item>
+        </div>
+        <div class="seg surface" id="tr-reset-seg">
+          <p class="hint">熱點的即時速率與累計用量顯示在「熱點」分頁。</p>
+          <div><md-filled-tonal-button id="tr-reset">重設累計用量</md-filled-tonal-button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toolbar" id="toolbar" hidden>
+    <md-text-button id="hs-discard" has-icon><svg slot="icon" class="icon"><use href="#i-undo"/></svg>捨棄</md-text-button>
+    <md-filled-button id="hs-save" has-icon><svg slot="icon" class="icon"><use href="#i-check"/></svg>儲存</md-filled-button>
+  </div>
+
+  <nav class="dock" aria-label="分頁">
+    <button type="button" data-tab="hotspot" aria-current="page"><md-ripple></md-ripple><svg class="icon"><use href="#i-hotspot"/></svg>熱點</button>
+    <button type="button" data-tab="devices"><md-ripple></md-ripple><svg class="icon"><use href="#i-devices"/></svg>裝置</button>
+    <button type="button" data-tab="network"><md-ripple></md-ripple><svg class="icon"><use href="#i-network"/></svg>網路</button>
+  </nav>
+</div>
+
+<md-dialog id="device-dialog">
+  <div slot="headline" class="sheet-head" id="dd-head"></div>
+  <div slot="content" class="dialog-body" id="dd-body"></div>
+  <div slot="actions"><md-text-button id="dd-close">關閉</md-text-button></div>
+</md-dialog>
+
+<md-dialog id="confirm-dialog" type="alert">
+  <div slot="headline" id="cf-title"></div>
+  <div slot="content" id="cf-text"></div>
+  <div slot="actions">
+    <md-text-button id="cf-cancel">取消</md-text-button>
+    <md-filled-tonal-button id="cf-ok">繼續</md-filled-tonal-button>
+  </div>
+</md-dialog>
+
+<div class="snackbar" id="snackbar" role="status" hidden></div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const EGRESS = { INHERIT: "預設", SYSTEM: "跟隨系統", WIFI: "Wi-Fi", CELLULAR: "行動網路", VPN: "VPN", ETHERNET: "乙太網路" };
+const DEFAULT_EGRESS = ["SYSTEM", "WIFI", "CELLULAR", "VPN", "ETHERNET"];
+const SECURITY = [[2, "WPA2/WPA3"], [3, "WPA3"], [1, "WPA2"], [0, "無密碼"]];
+const BANDS = [[3, "自動"], [1, "2.4 GHz"], [2, "5 GHz"], [4, "6 GHz"]];
+const CONFIG_ERRORS = {
+  SSID_EMPTY: "請輸入網路名稱。",
+  SSID_TOO_LONG: "網路名稱太長，上限是 32 位元組（中文字每個佔 3 位元組）。",
+  PASSPHRASE_LENGTH: "密碼長度不符：WPA2 需要 8 到 63 個字元，WPA3 至少 1 個字元。",
+  SIX_GHZ_REQUIRES_WPA3: "6 GHz 頻段必須使用 WPA3。",
+  CHANNEL_UNSUPPORTED: "這個頻段不支援所選的頻道。",
+  MAX_CLIENTS_RANGE: "最大連線裝置數超過這台裝置支援的上限。",
+};
+const AP_STATES = { 10: "關閉中", 11: "已關閉", 12: "開啟中", 13: "已開啟", 14: "啟動失敗" };
+const TITLES = { hotspot: "熱點", devices: "裝置", network: "網路" };
+const POLL_MS = 5000;
+
+let state = null;
+let pollTimer = null;
+let currentTab = "hotspot";
+/** 使用者編輯中的熱點設定；null 代表沒有未儲存的變更。 */
+let draft = null;
+/** 裝置對話框目前顯示的裝置 MAC。 */
+let dialogMac = null;
+
+class ApiError extends Error {
+  constructor(status, body) { super(body?.message || `HTTP ${status}`); this.status = status; this.body = body; }
+}
+
+async function api(path, body) {
+  const options = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const response = await fetch(path, { ...options, credentials: "same-origin", cache: "no-store" });
+  const data = await response.json().catch(() => null);
+  if (response.status === 401 && path !== "/api/login") { showLogin(); throw new ApiError(401, data); }
+  if (!response.ok) throw new ApiError(response.status, data);
+  return data;
+}
+
+/* ---------- 共用 ---------- */
+
+function snackbar(text) {
+  const el = $("snackbar");
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(snackbar.timer);
+  snackbar.timer = setTimeout(() => { el.hidden = true; }, 4000);
+}
+
+/** 以 Material 對話框取代瀏覽器的 confirm()。 */
+function confirmDialog(title, text, okLabel = "繼續") {
+  return new Promise((resolve) => {
+    const dialog = $("confirm-dialog");
+    $("cf-title").textContent = title;
+    $("cf-text").textContent = text;
+    $("cf-ok").textContent = okLabel;
+    let result = false;
+    const ok = () => { result = true; dialog.close(); };
+    const cancel = () => dialog.close();
+    $("cf-ok").addEventListener("click", ok, { once: true });
+    $("cf-cancel").addEventListener("click", cancel, { once: true });
+    dialog.addEventListener("closed", () => {
+      $("cf-ok").removeEventListener("click", ok);
+      $("cf-cancel").removeEventListener("click", cancel);
+      resolve(result);
+    }, { once: true });
+    dialog.show();
+  });
+}
+
+function describeError(error) {
+  const code = error.body?.error;
+  if (code === "validation") return CONFIG_ERRORS[error.body.message] || error.body.message;
+  if (code === "requires_root") return "這個功能需要 Root 模式。";
+  if (code === "busy") return "另一個熱點操作還在進行中。";
+  if (code === "gateway") return "請輸入私有網段的 IPv4 位址，例如 10.77.0.1";
+  if (code === "static_ip") return "位址不在內網網段內，或與閘道相同。";
+  if (code === "limit") return "請輸入 0 到 10000 之間的數字。";
+  if (error instanceof TypeError) return "無法連到手機，熱點可能已關閉或正在重新啟動。";
+  return `操作失敗：${error.message}`;
+}
+
+/** 送出變更，成功後重新讀取狀態；失敗時顯示訊息並回傳 false。 */
+async function act(path, body, success) {
+  try {
+    await api(path, body);
+    if (success) snackbar(success);
+    await refresh();
+    return true;
+  } catch (error) {
+    if (error.status !== 401) snackbar(describeError(error));
+    return false;
+  }
+}
+
+function el(tag, props = {}, children = []) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function withAttrs(node, attrs) {
+  for (const [name, value] of Object.entries(attrs)) {
+    if (value === true) node.setAttribute(name, ""); else if (value !== false && value != null) node.setAttribute(name, value);
+  }
+  return node;
+}
+
+function icon(name, className = "icon") {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", className);
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
+function formatBytes(bytes) {
+  if (bytes >= 2 ** 30) return `${(bytes / 2 ** 30).toFixed(2)}\u00a0GB`;
+  if (bytes >= 2 ** 20) return `${(bytes / 2 ** 20).toFixed(1)}\u00a0MB`;
+  if (bytes >= 2 ** 10) return `${(bytes / 2 ** 10).toFixed(0)}\u00a0KB`;
+  return `${bytes}\u00a0B`;
+}
+
+function formatRate(bytesPerSecond) {
+  const bits = bytesPerSecond * 8;
+  // 小於 10 顯示一位小數，其餘取整數；數值與單位間用不換行空白
+  const number = (value) => value.toFixed(value < 10 ? 1 : 0);
+  if (bits >= 1e6) return `${number(bits / 1e6)}\u00a0Mbps`;
+  if (bits >= 1e3) return `${number(bits / 1e3)}\u00a0Kbps`;
+  return `${Math.round(bits)}\u00a0bps`;
+}
+
+/** 相連按鈕群組：少量互斥選項的單選，與 App 的 ConnectedChoiceGroup 相同。 */
+function connectedGroup(container, options, selected, onSelect) {
+  container.replaceChildren(...options.map(([value, label]) => {
+    const button = el("button", { type: "button", textContent: label });
+    button.append(el("md-ripple"));
+    button.setAttribute("aria-pressed", String(value === selected));
+    button.addEventListener("click", () => onSelect(value));
+    return button;
+  }));
+}
+
+/** 單選的 filter chip 群組，與 App 的 ChoiceFlow 相同。 */
+function choiceChips(container, options, selected, onSelect, disabled = false) {
+  container.replaceChildren(...options.map(([value, label]) => {
+    const chip = withAttrs(el("md-filter-chip", { label }), { selected: value === selected, disabled });
+    chip.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (value !== selected) onSelect(value);
+      chip.selected = value === selected;
+    });
+    return chip;
+  }));
+}
+
+/** 九邊餅乾形，對應 App 熱點開啟時的 MaterialShapes.Cookie9Sided。 */
+function cookiePath(points = 9, depth = 0.09) {
+  const steps = 180;
+  let d = "";
+  for (let i = 0; i <= steps; i++) {
+    const angle = (i / steps) * Math.PI * 2;
+    const radius = 50 * (1 - depth) + 50 * depth * Math.cos(points * angle);
+    const x = 50 + radius * Math.cos(angle - Math.PI / 2);
+    const y = 50 + radius * Math.sin(angle - Math.PI / 2);
+    d += `${i ? "L" : "M"}${x.toFixed(2)},${y.toFixed(2)}`;
+  }
+  return d + "Z";
+}
+const CIRCLE_PATH = "M50,0A50,50 0 1 1 49.99,0Z";
+const COOKIE_PATH = cookiePath();
+
+/** 以 MAC 決定頭像的形狀與配色，同一台裝置每次都一樣。 */
+function avatar(seed, name, { large = false, dim = false } = {}) {
+  let hash = 0;
+  for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  hash = Math.abs(hash);
+  const color = dim ? "dim" : `c${Math.floor(hash / 5) % 3}`;
+  return el("div", { className: `avatar s${hash % 5} ${color}${large ? " large" : ""}`, textContent: (name[0] || "?").toUpperCase() });
+}
+
+/* ---------- 主題 ---------- */
+
+async function loadTheme() {
+  try {
+    const theme = await api("/api/theme");
+    const block = (tokens) => Object.entries(tokens).map(([name, value]) => `--md-sys-color-${name}: ${value};`).join(" ");
+    const style = el("style", { textContent: `:root { ${block(theme.light)} } @media (prefers-color-scheme: dark) { :root { ${block(theme.dark)} } }` });
+    document.head.append(style);
+  } catch {
+    // 讀不到時保留預設配色
+  }
+}
+
+/* ---------- 登入 ---------- */
+
+function showLogin() {
+  clearInterval(pollTimer);
+  pollTimer = null;
+  $("login").hidden = false;
+  $("app").hidden = true;
+  setTimeout(() => $("login-password").focus());
+}
+
+function showApp() {
+  $("login").hidden = true;
+  $("app").hidden = false;
+  refresh();
+  clearInterval(pollTimer);
+  pollTimer = setInterval(refresh, POLL_MS);
+}
+
+$("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const field = $("login-password");
+  field.error = false;
+  try {
+    await api("/api/login", { password: field.value });
+    field.value = "";
+    showApp();
+  } catch (error) {
+    const code = error.body?.error;
+    field.errorText = code === "wrong_password" ? "密碼錯誤。"
+      : code === "locked" ? `嘗試次數過多，請 ${error.body.retryAfterSeconds} 秒後再試。`
+      : describeError(error);
+    field.error = true;
+  }
+});
+
+$("logout").addEventListener("click", async () => {
+  await api("/api/logout", {}).catch(() => {});
+  showLogin();
+});
+
+/* ---------- 分頁 ---------- */
+
+function selectTab(tab) {
+  currentTab = tab;
+  for (const button of document.querySelectorAll(".dock button")) {
+    if (button.dataset.tab === tab) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
+  }
+  for (const panel of document.querySelectorAll("[data-panel]")) panel.hidden = panel.dataset.panel !== tab;
+  $("title").textContent = TITLES[tab];
+  renderSubtitle();
+  updateToolbar();
+  window.scrollTo({ top: 0 });
+}
+
+for (const button of document.querySelectorAll(".dock button")) {
+  button.addEventListener("click", () => selectTab(button.dataset.tab));
+}
+
+/* 整列可點擊切換的開關項目（App 的 SwitchItem） */
+for (const row of document.querySelectorAll("[data-switch]")) {
+  row.classList.add("clickable");
+  const toggle = $(row.dataset.switch);
+  row.addEventListener("click", (event) => {
+    if (event.target === toggle || toggle.disabled) return;
+    toggle.selected = !toggle.selected;
+    toggle.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
+/* ---------- 狀態更新 ---------- */
+
+async function refresh() {
+  if (refresh.running) return;
+  refresh.running = true;
+  try {
+    state = await api("/api/state");
+    const error = $("global-error");
+    error.textContent = state.lastActionError ? `上次操作失敗：${state.lastActionError}` : "";
+    error.hidden = !state.lastActionError;
+    renderHotspot();
+    renderDevices();
+    renderNetwork();
+    renderSubtitle();
+  } catch (error) {
+    if (error.status !== 401) {
+      $("global-error").textContent = describeError(error);
+      $("global-error").hidden = false;
+    }
+  } finally {
+    refresh.running = false;
+  }
+}
+
+function renderSubtitle() {
+  const count = state?.devices?.connected?.length;
+  $("subtitle").textContent = currentTab === "devices" && count != null ? `${count} 台已連線` : "";
+}
+
+/* ---------- 熱點 ---------- */
+
+function renderHotspot() {
+  const hotspot = state.hotspot;
+  $("hs-loading").hidden = true;
+  $("hs-content").hidden = false;
+  if (!hotspot) {
+    $("hs-state").textContent = "無法讀取";
+    $("hs-channel-line").textContent = state.hotspotError || "";
+    return;
+  }
+  $("hs-hero").classList.toggle("on", hotspot.enabled);
+  $("hs-shape").setAttribute("d", hotspot.enabled ? COOKIE_PATH : CIRCLE_PATH);
+  $("hs-state").textContent = state.hotspotBusy ? "處理中" : (AP_STATES[hotspot.apState] || String(hotspot.apState));
+  $("hs-channel-line").textContent = hotspot.enabled && hotspot.activeChannels.length ? `目前頻道：${hotspot.activeChannels.join("、")}` : "";
+  $("hs-clients-line").textContent = hotspot.enabled ? `已連線裝置：${hotspot.clientCount}` : "";
+  $("hs-off").disabled = !hotspot.enabled || state.hotspotBusy;
+  renderSpeed();
+  if (!draft) renderSettings(hotspot.config);
+}
+
+function renderSpeed() {
+  const container = $("speed");
+  if (!state.traffic.enabled) {
+    container.replaceChildren(el("div", { className: "card-hint" }, [el("p", { className: "hint", textContent: "開啟「網路」分頁的流量統計後，這裡會顯示熱點的上傳與下載速率。" })]));
+    return;
+  }
+  const all = Object.values(state.devices || {}).flat().map((device) => device.traffic).filter(Boolean);
+  const sum = (key) => all.reduce((total, traffic) => total + traffic[key], 0);
+  const tile = (kind, iconName, label, rate, total) => {
+    const [value, unit] = formatRate(rate).split("\u00a0");
+    return el("div", { className: `tile ${kind}` }, [
+      el("div", { className: "head" }, [icon(iconName), label]),
+      el("div", { className: "value" }, [value, el("small", { textContent: unit })]),
+      el("p", { className: "hint", textContent: `累計 ${formatBytes(total)}` }),
+    ]);
+  };
+  container.replaceChildren(el("div", { className: "tiles" }, [
+    tile("up", "up", "上傳", sum("upRate"), sum("up")),
+    tile("down", "down", "下載", sum("downRate"), sum("down")),
+  ]));
+}
+
+/** 以目前的設定（或編輯中的草稿）畫出設定欄位。 */
+function renderSettings(config) {
+  const capability = state.hotspot.capability;
+  $("hs-ssid").value = config.ssid;
+  connectedGroup($("hs-security"), withCurrent(SECURITY, config.securityType), config.securityType, (value) => edit({ securityType: value }));
+  $("hs-pass-seg").hidden = config.securityType === 0;
+  $("hs-pass").value = config.passphrase ?? "";
+  connectedGroup($("hs-band"), withCurrent(BANDS, config.band), config.band, (value) => edit({ band: value, channel: 0 }));
+  $("hs-band-hint").textContent = config.band === 3 ? "同時使用 2.4 GHz 與 5 GHz，由系統選擇頻道。" : "";
+  $("hs-band-hint").hidden = config.band !== 3;
+  // 只有單一頻段可以指定頻道，選項依手機回報的可用頻道而定
+  const single = [1, 2, 4].includes(config.band);
+  $("hs-channel-seg").hidden = !single;
+  if (single) {
+    const channels = capability?.channels?.[config.band] || [];
+    choiceChips($("hs-channel"), [[0, "自動"], ...channels.map((channel) => [channel, String(channel)])], config.channel, (value) => edit({ channel: value }));
+  }
+  $("hs-max").value = config.maxClients ? String(config.maxClients) : "";
+  $("hs-max").max = capability?.maxSupportedClients ?? "";
+  $("hs-hidden").selected = config.hidden;
+  $("hs-autooff").selected = config.autoShutdown;
+  $("hs-isolation").selected = config.clientIsolation;
+}
+
+/** 系統目前的值不在選項中（例如 OWE）時仍要顯示，才能原樣寫回。 */
+function withCurrent(options, current) {
+  return options.some(([value]) => value === current) ? options : [...options, [current, `其他（${current}）`]];
+}
+
+function edit(changes) {
+  if (!state?.hotspot) return;
+  draft = { ...(draft || state.hotspot.config), ...changes };
+  $("hs-error").hidden = true;
+  renderSettings(draft);
+  updateToolbar();
+}
+
+function updateToolbar() {
+  const visible = currentTab === "hotspot" && draft != null;
+  $("toolbar").hidden = !visible;
+  $("main").classList.toggle("with-toolbar", visible);
+  $("hs-restart").hidden = !(draft && state?.hotspot?.enabled);
+}
+
+$("hs-ssid").addEventListener("input", () => edit({ ssid: $("hs-ssid").value }));
+$("hs-pass").addEventListener("input", () => edit({ passphrase: $("hs-pass").value }));
+$("hs-pass-reveal").addEventListener("click", () => {
+  const field = $("hs-pass");
+  const visible = field.type === "password";
+  field.type = visible ? "text" : "password";
+  const button = $("hs-pass-reveal");
+  button.setAttribute("aria-pressed", String(visible));
+  button.setAttribute("aria-label", visible ? "隱藏密碼" : "顯示密碼");
+  button.querySelector("use").setAttribute("href", visible ? "#i-visibility-off" : "#i-visibility");
+});
+$("hs-max").addEventListener("input", () => edit({ maxClients: Number($("hs-max").value || 0) }));
+$("hs-hidden").addEventListener("change", () => edit({ hidden: $("hs-hidden").selected }));
+$("hs-autooff").addEventListener("change", () => edit({ autoShutdown: $("hs-autooff").selected }));
+$("hs-isolation").addEventListener("change", () => edit({ clientIsolation: $("hs-isolation").selected }));
+
+$("hs-discard").addEventListener("click", () => {
+  draft = null;
+  $("hs-error").hidden = true;
+  if (state?.hotspot) renderSettings(state.hotspot.config);
+  updateToolbar();
+});
+
+$("hs-save").addEventListener("click", async () => {
+  if (!draft) return;
+  const willRestart = state?.hotspot?.enabled;
+  if (willRestart && !await confirmDialog("儲存熱點設定", "儲存後熱點會重新啟動，這台裝置也會暫時斷線，重新連上熱點後請重新整理此頁。", "儲存")) return;
+  try {
+    await api("/api/hotspot/config", draft);
+    draft = null;
+    updateToolbar();
+    snackbar(willRestart ? "已送出，熱點正在重新啟動。" : "已儲存。");
+    if (!willRestart) refresh();
+  } catch (error) {
+    if (error.status === 401) return;
+    $("hs-error").textContent = describeError(error);
+    $("hs-error").hidden = false;
+  }
+});
+
+$("hs-off").addEventListener("click", async () => {
+  if (!await confirmDialog("關閉熱點", "關閉熱點後，這台裝置會斷線，也無法再從網頁重新開啟，必須在手機上操作。", "關閉熱點")) return;
+  try {
+    await api("/api/hotspot/enabled", { enabled: false });
+    snackbar("熱點正在關閉。");
+  } catch (error) {
+    if (error.status !== 401) snackbar(describeError(error));
+  }
+});
+
+/* ---------- 裝置 ---------- */
+
+const usage = (device) => (device.traffic ? device.traffic.up + device.traffic.down : 0);
+const nameOf = (device) => device.nickname || device.hostname || "未知裝置";
+
+function renderDevices() {
+  const devices = state.devices;
+  $("devices-error").hidden = !state.devicesError;
+  $("devices-error").textContent = state.devicesError ? `無法讀取裝置：${state.devicesError}` : "";
+  // 與 App 相同：已連線與未連線的裝置依累計用量由多到少排序
+  const connected = [...(devices?.connected || [])].sort((a, b) => usage(b) - usage(a));
+  const offline = [...(devices?.offline || [])].sort((a, b) => usage(b) - usage(a));
+  const blocked = devices?.blocked || [];
+
+  $("dev-connected-title").textContent = `已連線（${connected.length}）`;
+  $("dev-connected").replaceChildren(...(connected.length
+    ? connected.map((device) => deviceRow(device, "connected"))
+    : [el("div", { className: "seg empty" }, [el("p", { className: "hint", textContent: "目前沒有裝置連線。" })])]));
+  $("dev-offline-wrap").hidden = !offline.length;
+  $("dev-offline-title").textContent = `未連線但有設定（${offline.length}）`;
+  $("dev-offline").replaceChildren(...offline.map((device) => deviceRow(device, "offline")));
+  $("dev-blocked-wrap").hidden = !blocked.length;
+  $("dev-blocked-title").textContent = `已封鎖（${blocked.length}）`;
+  $("dev-blocked").replaceChildren(...blocked.map((device) => deviceRow(device, "blocked")));
+}
+
+function deviceTags(device) {
+  const tags = [];
+  if (device.mac === state.selfMac) tags.push(el("span", { className: "tag self", textContent: "這台" }));
+  if (!device.internet) tags.push(el("span", { className: "tag error", textContent: "禁止上網" }));
+  if (device.upKbit || device.downKbit) tags.push(el("span", { className: "tag", textContent: "已限速" }));
+  return tags;
+}
+
+function deviceRow(device, kind) {
+  const name = nameOf(device);
+  const rate = device.traffic && kind === "connected" ? `↓\u00a0${formatRate(device.traffic.downRate)} ↑\u00a0${formatRate(device.traffic.upRate)}` : "";
+  const supporting = [device.ip || (kind === "blocked" ? "已封鎖" : kind === "offline" ? "未連線" : ""), rate].filter(Boolean).join(" · ");
+  const item = withAttrs(el("md-list-item", { type: "button" }, [
+    withAttrs(avatar(device.mac, name, { dim: kind !== "connected" }), { slot: "start" }),
+    withAttrs(el("div", { textContent: name }), { slot: "headline" }),
+    withAttrs(el("div", { textContent: supporting || device.mac }), { slot: "supporting-text" }),
+    withAttrs(el("div", { className: "tags" }, deviceTags(device)), { slot: "end" }),
+  ]), {});
+  item.addEventListener("click", () => openDevice(device.mac, kind));
+  return el("div", { className: "seg" }, [item]);
+}
+
+function findDevice(mac) {
+  for (const kind of ["connected", "offline", "blocked"]) {
+    const device = state.devices?.[kind]?.find((item) => item.mac === mac);
+    if (device) return { device, kind };
+  }
+  return null;
+}
+
+function openDevice(mac) {
+  dialogMac = mac;
+  renderDeviceDialog();
+  $("device-dialog").show();
+}
+
+$("dd-close").addEventListener("click", () => $("device-dialog").close());
+$("device-dialog").addEventListener("closed", () => { dialogMac = null; });
+
+/** 對話框只在開啟與操作成功後重畫，輪詢不會覆蓋正在輸入的內容。 */
+async function deviceAct(path, body, success) {
+  if (await act(path, body, success)) {
+    if (dialogMac && findDevice(dialogMac)) renderDeviceDialog(); else $("device-dialog").close();
+  }
+}
+
+function sectionHeader(text) {
+  return el("div", { className: "section-header", textContent: text, style: "margin-left: 0" });
+}
+
+function renderDeviceDialog() {
+  const found = findDevice(dialogMac);
+  if (!found) return;
+  const { device, kind } = found;
+  const mac = device.mac;
+  const isSelf = mac === state.selfMac;
+  const root = state.rootFeatures;
+  const name = nameOf(device);
+
+  $("dd-head").replaceChildren(
+    avatar(mac, name, { large: true, dim: kind !== "connected" }),
+    el("div", {}, [el("div", { className: "name", textContent: name }), el("div", { className: "tags", style: "justify-content: flex-start" }, deviceTags(device))]),
+  );
+
+  const body = [];
+
+  // 流量
+  if (device.traffic) {
+    body.push(sectionHeader("流量"), el("div", { className: "tiles" }, [
+      el("div", { className: "tile up", style: "padding: 16px" }, [el("div", { className: "head" }, [icon("up"), "上傳"]), el("div", { textContent: formatRate(device.traffic.upRate) }), el("p", { className: "hint", textContent: `累計 ${formatBytes(device.traffic.up)}` })]),
+      el("div", { className: "tile down", style: "padding: 16px" }, [el("div", { className: "head" }, [icon("down"), "下載"]), el("div", { textContent: formatRate(device.traffic.downRate) }), el("p", { className: "hint", textContent: `累計 ${formatBytes(device.traffic.down)}` })]),
+    ]));
+  }
+
+  // 暱稱
+  const nickname = withAttrs(el("md-outlined-text-field", { label: "暱稱", value: device.nickname || "" }), {
+    "supporting-text": "留空會改回顯示裝置自己回報的名稱。",
+  });
+  const rename = el("md-filled-tonal-button", { textContent: "重新命名" });
+  rename.addEventListener("click", () => deviceAct("/api/devices/nickname", { mac, nickname: nickname.value }, "已更新暱稱。"));
+  body.push(sectionHeader("名稱"), el("div", { className: "field-row" }, [nickname, rename]));
+
+  // 路由
+  if (root && state.routing.enabled) {
+    const internet = withAttrs(el("md-switch", { selected: device.internet }), { "aria-label": "允許上網" });
+    let egress = device.egress;
+    const chips = el("md-chip-set");
+    const drawChips = () => choiceChips(chips, ["INHERIT", ...DEFAULT_EGRESS].map((value) => [value, EGRESS[value]]), egress, (value) => { egress = value; drawChips(); });
+    drawChips();
+    const applyRouting = el("md-filled-tonal-button", { textContent: "套用路由" });
+    applyRouting.addEventListener("click", async () => {
+      if (isSelf && !internet.selected && !await confirmDialog("禁止上網", "這是你目前使用的裝置。禁止上網後仍可使用這個網頁，但無法連到外部網路。")) return;
+      deviceAct("/api/devices/policy", { mac, internet: internet.selected, egress }, "已更新路由。");
+    });
+    body.push(
+      sectionHeader("路由"),
+      el("label", { style: "display:flex; align-items:center; justify-content:space-between; padding: 4px 0 12px" }, ["允許上網", internet]),
+      el("div", { className: "label-large", textContent: "出口", style: "margin-bottom: 8px" }),
+      chips,
+      el("div", { style: "margin-top: 12px" }, [applyRouting]),
+    );
+  }
+
+  // 限速，以 Mbps 輸入，與 App 相同
+  if (root && state.traffic.enabled && kind === "connected") {
+    const field = (label, kbit) => withAttrs(el("md-outlined-text-field", { label, type: "number", value: kbit ? String(kbit / 1000) : "" }), { min: "0", max: "10000", step: "any" });
+    const down = field("下載上限（Mbps）", device.downKbit);
+    const up = field("上傳上限（Mbps）", device.upKbit);
+    const applyLimit = el("md-filled-tonal-button", { textContent: "套用限速" });
+    const toKbit = (input) => Math.round(Number(input.value || 0) * 1000);
+    applyLimit.addEventListener("click", () => deviceAct("/api/devices/limit", { mac, upKbit: toKbit(up), downKbit: toKbit(down) }, "已更新限速。"));
+    body.push(
+      sectionHeader("限速"),
+      el("div", { className: "tiles" }, [down, up]),
+      el("p", { className: "hint", textContent: "留空代表不限制，可輸入小數，例如 0.5。", style: "margin: 4px 0 12px" }),
+      el("div", {}, [applyLimit]),
+    );
+  }
+
+  // 固定 IP
+  if (root && state.intranet.enabled && kind !== "blocked") {
+    const prefix = state.intranet.gateway.split(".").slice(0, 3).join(".");
+    const ip = withAttrs(el("md-outlined-text-field", { label: "IP 位址", value: device.staticIp || "", placeholder: `${prefix}.x` }), {
+      inputmode: "decimal", "supporting-text": `必須在 ${prefix}.x 網段內；留空會取消固定 IP。`,
+    });
+    const applyIp = el("md-filled-tonal-button", { textContent: "套用" });
+    applyIp.addEventListener("click", () => deviceAct("/api/devices/static-ip", { mac, ip: ip.value.trim() }, "已更新固定 IP。"));
+    body.push(sectionHeader("固定 IP"), el("div", { className: "field-row" }, [ip, applyIp]));
+  }
+
+  // 詳細資料
+  const info = (label, value) => (value ? [el("dt", { textContent: label }), el("dd", { textContent: value })] : []);
+  body.push(sectionHeader("詳細資料"), el("dl", { className: "details" }, [
+    ...info("MAC 位址", mac), ...info("IP 位址", device.ip), ...info("主機名稱", device.hostname),
+    ...info("內網名稱", device.localName), ...info("固定 IP", device.staticIp),
+  ]));
+
+  // 操作
+  const actions = el("div", { className: "sheet-actions" });
+  const warnSelf = async (what) => !isSelf || await confirmDialog(what, `這是你目前使用的裝置，${what}後網頁會斷線。`, what);
+  if (kind === "blocked") {
+    const unblock = el("md-filled-tonal-button", { textContent: "解除封鎖" });
+    unblock.addEventListener("click", () => deviceAct("/api/devices/blocked", { mac, blocked: false }, "已解除封鎖。"));
+    actions.append(unblock);
+  } else {
+    if (kind === "connected") {
+      const kick = el("md-outlined-button", { textContent: "暫時中斷連線" });
+      kick.addEventListener("click", async () => { if (await warnSelf("中斷連線")) deviceAct("/api/devices/disconnect", { mac }, "已中斷連線，三分鐘後可重新連線。"); });
+      actions.append(kick);
+    }
+    const block = withAttrs(el("md-filled-tonal-button", {}, [icon("block"), "封鎖"]), {});
+    block.firstChild.setAttribute("slot", "icon");
+    block.hasIcon = true;
+    block.style.setProperty("--md-filled-tonal-button-container-color", "var(--md-sys-color-error-container)");
+    block.style.setProperty("--md-filled-tonal-button-label-text-color", "var(--md-sys-color-on-error-container)");
+    block.style.setProperty("--md-filled-tonal-button-icon-color", "var(--md-sys-color-on-error-container)");
+    block.addEventListener("click", async () => { if (await warnSelf("封鎖")) deviceAct("/api/devices/blocked", { mac, blocked: true }, "已封鎖。"); });
+    actions.append(block);
+  }
+  body.push(actions);
+  $("dd-body").replaceChildren(...body);
+}
+
+/* ---------- 網路 ---------- */
+
+function setDisabled(row, disabled) {
+  row.classList.toggle("disabled", disabled);
+}
+
+function renderNetwork() {
+  const root = state.rootFeatures;
+  $("net-root-hint").hidden = root;
+  for (const row of document.querySelectorAll("[data-root]")) setDisabled(row, !root);
+
+  const routing = state.routing;
+  $("rt-enabled").selected = routing.enabled;
+  $("rt-egress-seg").hidden = !routing.enabled;
+  $("rt-status-seg").hidden = !routing.enabled;
+  choiceChips($("rt-egress"), DEFAULT_EGRESS.map((value) => [value, EGRESS[value]]), routing.defaultEgress,
+    (value) => act("/api/routing", { defaultEgress: value }, "已更新預設出口。"), !root);
+  const target = routing.resolved[routing.defaultEgress];
+  $("rt-egress-status").textContent = routing.defaultEgress === "SYSTEM" ? ""
+    : target ? `${EGRESS[routing.defaultEgress]} 經由 ${target.iface}` : `${EGRESS[routing.defaultEgress]} 未連線，已斷網`;
+  $("rt-status").textContent = routing.activeIface ? `已套用於 ${routing.activeIface}（${routing.activeSubnet}）` : "熱點未開啟，規則會在熱點開啟後套用。";
+  $("rt-error").hidden = !routing.error;
+  $("rt-error").textContent = routing.error ? `規則套用失敗：${routing.error}` : "";
+
+  $("in-enabled").selected = state.intranet.enabled;
+  $("in-gateway-seg").hidden = !state.intranet.enabled;
+  if (!$("in-gateway").matches(":focus-within") && !$("in-gateway").dataset.dirty) $("in-gateway").value = state.intranet.gateway;
+
+  $("tr-enabled").selected = state.traffic.enabled;
+  $("tr-reset-seg").hidden = !state.traffic.enabled;
+}
+
+$("rt-enabled").addEventListener("change", () => act("/api/routing", { enabled: $("rt-enabled").selected }));
+$("in-enabled").addEventListener("change", async () => {
+  const enabled = $("in-enabled").selected;
+  if (!await confirmDialog(enabled ? "啟用自訂內網" : "關閉自訂內網", "已連線的裝置要重新連線才會換到新網段，這台也可能需要重新連線。")) {
+    $("in-enabled").selected = !enabled;
+    return;
+  }
+  act("/api/intranet", { enabled });
+});
+$("in-gateway").addEventListener("input", () => { $("in-gateway").dataset.dirty = "1"; $("in-gateway").error = false; });
+$("in-apply").addEventListener("click", async () => {
+  try {
+    await api("/api/intranet", { gateway: $("in-gateway").value.trim() });
+    delete $("in-gateway").dataset.dirty;
+    snackbar("已更新閘道。");
+    refresh();
+  } catch (error) {
+    if (error.status === 401) return;
+    $("in-gateway").errorText = describeError(error);
+    $("in-gateway").error = true;
+  }
+});
+$("tr-enabled").addEventListener("change", () => act("/api/traffic", { enabled: $("tr-enabled").selected }));
+$("tr-reset").addEventListener("click", async () => {
+  if (await confirmDialog("重設累計用量", "要清除所有裝置的累計用量嗎？", "重設")) act("/api/traffic/reset", {}, "已重設累計用量。");
+});
+
+/* ---------- 啟動 ---------- */
+
+for (const dialog of document.querySelectorAll("md-dialog")) {
+  dialog.addEventListener("open", () => document.body.classList.add("dialog-open"));
+  dialog.addEventListener("closed", () => {
+    if (![...document.querySelectorAll("md-dialog")].some((other) => other.open)) document.body.classList.remove("dialog-open");
+  });
+}
+
+await loadTheme();
+await Promise.all(["md-dialog", "md-switch", "md-outlined-text-field"].map((name) => customElements.whenDefined(name)));
+api("/api/session")
+  .then((session) => (session.authenticated ? showApp() : showLogin()))
+  .catch(() => showLogin());
+</script>
+</body>
+</html>

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.oh4ma.advancehotspot.R
+import net.oh4ma.advancehotspot.devices.DeviceItem
 import net.oh4ma.advancehotspot.routing.Egress
 import net.oh4ma.advancehotspot.traffic.TrafficStats
 import net.oh4ma.advancehotspot.traffic.formatBytes

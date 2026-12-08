@@ -57,6 +57,7 @@ import net.oh4ma.advancehotspot.traffic.buildTrafficScript
 import net.oh4ma.advancehotspot.traffic.counterDelta
 import net.oh4ma.advancehotspot.traffic.parseCounters
 import net.oh4ma.advancehotspot.traffic.trafficTeardownScript
+import net.oh4ma.advancehotspot.web.WebHost
 
 data class RoutingStatus(
     val running: Boolean = false,
@@ -79,6 +80,15 @@ object RoutingRuntime {
     /** 清除所有裝置的累計用量。 */
     fun resetTraffic() {
         resets.tryEmit(Unit)
+    }
+
+    private val settingsChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** 儲存的設定在 App 畫面以外（網頁設定）被修改時發出，畫面據此重新讀取。 */
+    val settingsChanges = settingsChanged.asSharedFlow()
+
+    fun notifySettingsChanged() {
+        settingsChanged.tryEmit(Unit)
     }
 
     private val requests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -149,7 +159,9 @@ class RoutingService : Service() {
     /** 服務建立時的模式；切換模式會重新啟動服務，所以整個生命週期內不變。 */
     private var rootMode = true
 
+    @Volatile
     private var snapshot: ClientSnapshot? = null
+    private lateinit var webHost: WebHost
     private var rulesApplied = false
 
     /** 內網目前套用在哪個介面與閘道上，用於之後移除。 */
@@ -201,6 +213,10 @@ class RoutingService : Service() {
             .build()
         connectivityManager.registerNetworkCallback(allNetworks, networkCallback)
 
+        // 網頁設定只在熱點開啟期間（也就是這個服務執行時）提供
+        webHost = WebHost(this, controller) { snapshot?.downstream?.iface }
+        webHost.start(scope)
+
         scope.launch { RoutingRuntime.applyRequests.collect { requestApply() } }
         scope.launch {
             for (unit in trigger) {
@@ -240,6 +256,7 @@ class RoutingService : Service() {
     override fun onDestroy() {
         connectivityManager.unregisterNetworkCallback(networkCallback)
         releaseCellular()
+        webHost.stop()
         scope.cancel()
         RoutingRuntime.status.value = RoutingStatus()
         trafficStore.saveTotals(totals)

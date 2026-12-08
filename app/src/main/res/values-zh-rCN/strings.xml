@@ -170,4 +170,24 @@
     <string name="ip_unknown">未知</string>
     <string name="ip_organization">组织</string>
     <string name="ip_failed">无法检测出口 IP：%1$s</string>
+
+    <string name="web_title">网页设置</string>
+    <string name="web_switch">启用网页设置</string>
+    <string name="web_description">热点开启时，连上热点的设备可以用浏览器打开网址、输入密码后设置本 app。只接受来自热点的连接。</string>
+    <string name="web_needs_password">请先在下方设置密码。</string>
+    <string name="web_waiting">热点开启后才会运行。</string>
+    <string name="web_failed">无法启动网页设置：%1$s</string>
+    <string name="web_local_network_needed">需要“访问局域网设备”权限，热点中的设备才能连接到网页。</string>
+    <string name="web_local_network_grant">授予权限</string>
+    <string name="web_address_label">网址</string>
+    <string name="web_address_hint">在连上热点的设备上用浏览器打开。网页只使用 HTTP，由热点的 Wi-Fi 加密保护。</string>
+    <string name="web_password">网页密码</string>
+    <string name="web_password_hint">至少 %1$d 个字符。</string>
+    <string name="web_password_hint_change">已设置密码；修改后点按“设置密码”即可更换，已登录的网页需要重新登录。</string>
+    <string name="web_password_saved">已更新密码。</string>
+    <string name="web_password_error">密码至少要 %1$d 个字符。</string>
+    <string name="web_password_set">设置密码</string>
+    <string name="web_port">端口</string>
+    <string name="web_port_hint">%1$d 到 %2$d 之间。</string>
+    <string name="web_port_error">请输入 %1$d 到 %2$d 之间的数字。</string>
 </resources>

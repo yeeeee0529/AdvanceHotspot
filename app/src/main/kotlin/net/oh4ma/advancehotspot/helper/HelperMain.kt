@@ -31,6 +31,7 @@ object HelperMain {
 
     @JvmStatic
     fun main(args: Array<String>) {
+        if (args.firstOrNull() == "relay") relay(args)
         val response = try {
             // 一般 app 不該呼叫，但這個行程沒有框架代為建立主執行緒的 Looper
             @Suppress("DEPRECATION")
@@ -54,6 +55,42 @@ object HelperMain {
         println(RESPONSE_PREFIX + response)
         System.out.flush()
         exitProcess(if (response.optBoolean("ok")) 0 else 1)
+    }
+
+    /**
+     * `relay <對外連接埠> <app 內部連接埠>`：網頁設定的轉接，見 [WebRelay]。
+     * 綁定成功時輸出 `EVENT_PREFIX + ready`；之後一直執行到 stdin 讀到 EOF（父行程關閉管線）。
+     * 綁定失敗則輸出一般的錯誤回應後結束。
+     */
+    private fun relay(args: Array<String>): Nothing {
+        val relay = try {
+            val publicPort = args.getOrNull(1)?.toIntOrNull() ?: throw IllegalArgumentException("Missing public port")
+            val internalPort = args.getOrNull(2)?.toIntOrNull() ?: throw IllegalArgumentException("Missing internal port")
+            WebRelay(publicPort, internalPort)
+        } catch (throwable: Throwable) {
+            println(RESPONSE_PREFIX + failure(throwable))
+            exitProcess(1)
+        }
+        val server = try {
+            relay.bind()
+        } catch (throwable: Throwable) {
+            println(RESPONSE_PREFIX + failure(throwable))
+            System.out.flush()
+            exitProcess(1)
+        }
+        // app_process 預設遇到未捕捉的例外會直接結束行程；改成輸出錯誤，讓 app 知道原因
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            println(RESPONSE_PREFIX + failure(throwable))
+            System.out.flush()
+            exitProcess(1)
+        }
+        println(EVENT_PREFIX + "ready")
+        System.out.flush()
+        Thread({ relay.serve(server) }, "relay-accept").apply { isDaemon = true }.start()
+        while (System.`in`.read() != -1) {
+            // 只等待 EOF
+        }
+        exitProcess(0)
     }
 
     /** 執行 `watch` 以外的單次指令，回傳含 `ok` 欄位的回應；root 的指令列與 Shizuku 的 UserService 共用。 */

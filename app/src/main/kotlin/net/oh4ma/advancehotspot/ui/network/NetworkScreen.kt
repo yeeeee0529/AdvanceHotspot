@@ -74,6 +74,7 @@ fun NetworkScreen(modifier: Modifier = Modifier, viewModel: DevicesViewModel = v
         )
         IntranetSection(state, viewModel::setIntranetEnabled, viewModel::setGateway)
         TrafficSection(state, viewModel::setTrafficEnabled, viewModel::resetTraffic)
+        WebAccessSection(state)
     }
 }
 

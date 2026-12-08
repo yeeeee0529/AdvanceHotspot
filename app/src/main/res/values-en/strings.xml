@@ -170,4 +170,24 @@
     <string name="ip_unknown">Unknown</string>
     <string name="ip_organization">Organization</string>
     <string name="ip_failed">Failed to detect the egress IP: %1$s</string>
+
+    <string name="web_title">Web settings</string>
+    <string name="web_switch">Enable web settings</string>
+    <string name="web_description">While the hotspot is on, devices connected to it can open the address in a browser and configure this app after entering the password. Only connections from the hotspot are accepted.</string>
+    <string name="web_needs_password">Set a password below first.</string>
+    <string name="web_waiting">Runs only while the hotspot is on.</string>
+    <string name="web_failed">Could not start web settings: %1$s</string>
+    <string name="web_local_network_needed">Allow access to local network devices so devices on the hotspot can reach the page.</string>
+    <string name="web_local_network_grant">Allow</string>
+    <string name="web_address_label">Address</string>
+    <string name="web_address_hint">Open it in a browser on a device connected to the hotspot. The page uses plain HTTP and is protected by the hotspot\'s Wi-Fi encryption.</string>
+    <string name="web_password">Web password</string>
+    <string name="web_password_hint" tools:ignore="PluralsCandidate">At least %1$d characters.</string>
+    <string name="web_password_hint_change">A password is set. Edit it and tap Set password to change it; signed-in pages will need to sign in again.</string>
+    <string name="web_password_saved">Password updated.</string>
+    <string name="web_password_error" tools:ignore="PluralsCandidate">The password needs at least %1$d characters.</string>
+    <string name="web_password_set">Set password</string>
+    <string name="web_port">Port</string>
+    <string name="web_port_hint" tools:ignore="PluralsCandidate">Between %1$d and %2$d.</string>
+    <string name="web_port_error" tools:ignore="PluralsCandidate">Enter a number between %1$d and %2$d.</string>
 </resources>

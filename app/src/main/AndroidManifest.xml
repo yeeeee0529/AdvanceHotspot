@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- 熱點頁的出口 IP 偵測需要連到公開的 IP 查詢服務 -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17 起，沒有這個權限時熱點裡的裝置連不到網頁設定 -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />

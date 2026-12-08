@@ -32,6 +32,7 @@ The package name is `net.oh4ma.advancehotspot`. After the first install, enable 
 - Custom subnet, static IP binding by MAC, `.lan` names, client isolation
 - Per-device traffic statistics and rate limits
 - Public IP and total hotspot speed on the Hotspot tab
+- Password-protected web settings page (Material Web, the phone's dynamic colors) for devices on the hotspot, so the phone can be configured from a laptop or another phone
 - Shizuku mode without root: hotspot settings, on/off and device management only
 
 ## Status

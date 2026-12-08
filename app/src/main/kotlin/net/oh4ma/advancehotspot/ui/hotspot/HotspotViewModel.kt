@@ -10,14 +10,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.oh4ma.advancehotspot.hotspot.ApState
 import net.oh4ma.advancehotspot.hotspot.ConfigError
+import net.oh4ma.advancehotspot.hotspot.HotspotActions
 import net.oh4ma.advancehotspot.hotspot.HotspotConfig
 import net.oh4ma.advancehotspot.hotspot.HotspotController
 import net.oh4ma.advancehotspot.hotspot.HotspotStatus
 import net.oh4ma.advancehotspot.hotspot.validate
 import net.oh4ma.advancehotspot.privilege.PrivilegeSettings
-import net.oh4ma.advancehotspot.routing.RoutingRuntime
 
 data class HotspotUiState(
     val status: HotspotStatus? = null,
@@ -73,16 +72,7 @@ class HotspotViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun setEnabled(enabled: Boolean) = runBusy {
-        if (enabled) {
-            controller.start()
-            showStatus(controller.awaitApState(ApState.ENABLED), keepDraft = true)
-        } else {
-            controller.stop()
-            showStatus(controller.awaitApState(ApState.DISABLED), keepDraft = true)
-        }
-        // 熱點關閉時停止路由服務並清除其通知，開啟時再帶起來；
-        // 剛切換完系統的網路共用狀態可能還沒更新，因此直接傳入結果
-        RoutingRuntime.sync(getApplication(), hotspotOn = _state.value.status?.isEnabled == true)
+        showStatus(HotspotActions.setEnabled(getApplication(), controller, enabled), keepDraft = true)
     }
 
     /** 寫入設定；熱點開啟中時會重新啟動讓新設定生效。 */
@@ -94,17 +84,7 @@ class HotspotViewModel(application: Application) : AndroidViewModel(application)
             return
         }
         runBusy {
-            val wasEnabled = controller.status().isEnabled
-            controller.applyConfig(draft)
-            if (wasEnabled) {
-                controller.stop()
-                controller.awaitApState(ApState.DISABLED)
-                controller.start()
-                showStatus(controller.awaitApState(ApState.ENABLED), keepDraft = false)
-                RoutingRuntime.sync(getApplication(), hotspotOn = _state.value.status?.isEnabled == true)
-            } else {
-                showStatus(controller.status(), keepDraft = false)
-            }
+            showStatus(HotspotActions.applyConfig(getApplication(), controller, draft), keepDraft = false)
         }
     }
 
