@@ -22,7 +22,7 @@ Last check results (2026-12-08): `assembleDebug` passes, 40 unit tests pass, `li
 
 On 2026-11-19 a Shizuku mode was added at the owner's request and pushed to `origin` at the owner's request. The owner chose a manual Root/Shizuku switch on the Environment tab (default Root) and to keep the foreground notification in Shizuku mode. Shizuku mode covers hotspot settings, on/off and device management only; routing, intranet and traffic need root and are disabled. See the 2026-11-19 (Shizuku mode) log entry.
 
-On 2026-12-08 a password-protected web settings page was added at the owner's request (see the 2026-12-08 log entry and Architecture). It was verified on the phone with the owner's tablet as the client (sign-in, passphrase display), including through the owner's always-on VPN via a root relay. It is committed locally and not pushed. Shizuku mode and most page actions (saving hotspot settings, device actions) are not checked on device.
+On 2026-12-08 a password-protected web settings page was added at the owner's request (see the 2026-12-08 log entry and Architecture). It was verified on the phone with the owner's tablet as the client (sign-in, passphrase display), including through the owner's always-on VPN via a root relay. It is released as `v0.3.0` and installed on the phone. Shizuku mode and most page actions (saving hotspot settings, device actions) are not checked on device.
 
 The UI was rewritten to Material 3 Expressive on 2026-11-16. Only the `ui` package, `MainActivity`-adjacent theme, resources and docs changed; no view model, script generator or root-side code changed.
 
@@ -199,6 +199,8 @@ Earlier areas:
 
 ## State left on the test phone
 
+- 2026-12-08 (v0.3.0 install): the signed `v0.3.0` release APK (versionCode 6) from the GitHub release was installed with `adb install -r` over the local `0.2.2-web` builds. Signatures matched and `firstInstallTime` stayed 2026-11-20, so the root grant, `ACCESS_LOCAL_NETWORK` and settings were kept. After launch the relay ran as the shell user on 8080 and a request to the hotspot address returned 200. The hotspot is left on with web settings enabled.
+
 - 2026-12-08 (web settings on-device test, in progress): a locally built release signed with the owner's keystore (`versionName 0.2.2-web`, versionCode 5, built with `-PversionName=0.2.2-web -PversionCode=5` and the `RELEASE_*` variables read from the password file without printing them) was installed with `adb install -r` over v0.2.2. Signatures matched and `firstInstallTime` stayed 2026-11-20, so the root grant and settings were kept. The agent turned the hotspot on from the app (intranet on with a custom gateway). The owner set the web password and enabled web settings; a client on the hotspot could not load the page. After adding `ACCESS_LOCAL_NETWORK` the agent reinstalled the same way (root grant kept); the owner then granted it. A further reinstall (root grant and the permission kept) stores the web password for display; the password set earlier has no stored copy, so the field is empty until the owner sets it once more. Later builds (same install method, root grant kept) added the root relay and the passphrase display; the relay runs as the shell user on port 8080 and the owner signed in from a tablet on the hotspot. Web settings are on with an owner-set password, the hotspot is on.
 
 - 2026-11-20 (v0.2.2 install): at the owner's request the debug build was uninstalled and the signed release `v0.2.2` (versionCode 5) installed from the GitHub release, so the app's earlier root grant and settings were dropped. Debug builds can no longer be installed over it without uninstalling again. Right after install the owner granted KernelSU superuser to the app and started using it (the agent saw the Root hero, the Network tab with routing control on and the notification permission dialog); what the owner configured afterwards is unknown. `adb shell` is uid 2000 (no root) at this point.
@@ -253,6 +255,10 @@ Nothing is in progress. Candidates, none of them started or agreed with the owne
 At the owner's request the Environment tab's refresh button became pull-to-refresh. `ScreenScaffold` gained optional `refreshing` and `onRefresh`; when `onRefresh` is set it applies `Modifier.pullToRefresh` outside the top bar's nested-scroll connection, so a downward drag first expands the collapsed top bar and only then pulls, and it draws the M3 Expressive `PullToRefreshDefaults.LoadingIndicator` just below the top bar. The indicator is hidden during the first load, where `LoadingBox` already shows. The root and Shizuku hints and the install step in the three READMEs now say to pull down. Other tabs are unchanged; the Hotspot tab still has its own refresh button. Build, lint and unit tests pass; not checked on a phone because none was connected. Lint now also lists 4 `GradleDependency` warnings for newer Gradle, Compose BOM, material3 1.5.0 and lifecycle releases; nothing was upgraded.
 
 Newest entry first. Add one entry per working session.
+
+### 2026-12-08 (v0.3.0 release)
+
+- At the owner's request `main` (`5aa8689`) was pushed and the annotated tag `v0.3.0` created on it and pushed. The Release workflow published `AdvanceHotspot-v0.3.0.apk` (versionCode 6, same signing certificate as the installed build) and CI on `5aa8689` passed. The APK was installed on the phone; see State left on the test phone.
 
 ### 2026-12-08 (web settings root relay and passphrase display)
 
